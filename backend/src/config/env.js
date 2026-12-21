@@ -20,6 +20,10 @@ const envSchema = z.object({
   MYSQL_PASSWORD: z.string().default(''),
   MYSQL_DATABASE: z.string().min(1).default('cauchera_dev'),
   MYSQL_POOL_LIMIT: z.coerce.number().int().min(1).max(100).default(10),
+  MYSQL_SSL: z
+    .enum(['true', 'false'])
+    .default('false')
+    .transform((v) => v === 'true'),
   SESSION_SECRET: z.string().min(16).default('dev-only-session-secret-change-in-env-32chars'),
   MP_ACCESS_TOKEN: z.string().default(''),
   MP_WEBHOOK_SECRET: z.string().default(''),

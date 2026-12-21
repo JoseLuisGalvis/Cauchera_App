@@ -22,6 +22,7 @@ export function getPool() {
       charset: 'utf8mb4',
       decimalNumbers: true,
       allowPublicKeyRetrieval: env.NODE_ENV !== 'production' && isLoopbackHost(env.MYSQL_HOST),
+      ssl: env.MYSQL_SSL ? { minVersion: 'TLSv1.2', rejectUnauthorized: true } : undefined,
     });
 
     // Ensure MySQL CURRENT_TIMESTAMP / NOW() always operate in UTC (Section 12)

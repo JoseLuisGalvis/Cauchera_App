@@ -85,6 +85,10 @@ async function main() {
     timezone: 'Z',
     charset: 'utf8mb4',
     allowPublicKeyRetrieval: process.env.NODE_ENV !== 'production' && isLoopback,
+    ssl:
+      process.env.MYSQL_SSL === 'true'
+        ? { minVersion: 'TLSv1.2', rejectUnauthorized: true }
+        : undefined,
   });
 
   try {

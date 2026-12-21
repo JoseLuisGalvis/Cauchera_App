@@ -1,0 +1,1141 @@
+openapi: 3.0.3
+info:
+  title: Mi Caucho — eCommerce API
+  version: 1.0.0
+  description: |
+    API REST para la plataforma eCommerce de Mi Caucho (venta de cauchos en CABA, Argentina, moneda ARS con IVA incluido, pago exclusivo Mercado Pago Checkout Pro y retiro presencial).
+    Todas las fechas se almacenan y devuelven en UTC (ISO 8601).
+    Las rutas `/admin/*` (excepto `/admin/auth/login`) requieren cookie de sesión `httpOnly` y verificación de header `Origin` en métodos POST, PUT, PATCH y DELETE.
+
+servers:
+  - url: http://localhost:3000/api/v1
+    description: Desarrollo local
+  - url: https://micaucho.example/api/v1
+    description: Staging / Producción (reemplazar por dominio productivo)
+
+tags:
+  - name: Public Catalog
+    description: Catálogo, filtros, ficha técnica y configuración pública
+  - name: Public Checkout & Orders
+    description: Checkout, estado de pedido, reintento de pago y arrepentimiento
+  - name: Webhooks & Health
+    description: Notificaciones de Mercado Pago y salud del servicio
+  - name: Admin Auth & Dashboard
+    description: Autenticación por sesión y métricas del panel
+  - name: Admin Products & Inventory
+    description: ABM de productos, imágenes WebP y gestión de inventario
+  - name: Admin Orders & Postventa
+    description: Gestión de pedidos, entregas, reembolsos, arrepentimientos y configuración
+
+paths:
+  /products:
+    get:
+      tags: [Public Catalog]
+      summary: Listar productos activos con filtros y paginación
+      x-use-case: [CU-01, CU-03]
+      parameters:
+        - name: q
+          in: query
+          description: Búsqueda tolerante de texto/medida (ej. "205/55R16", "205 55 16", "cubiertas")
+          schema: { type: string, maxLength: 100 }
+        - name: brand
+          in: query
+          schema: { type: string }
+        - name: model
+          in: query
+          schema: { type: string }
+        - name: width
+          in: query
+          schema: { type: integer, minimum: 100, maximum: 400 }
+        - name: profile
+          in: query
+          schema: { type: integer, minimum: 20, maximum: 95 }
+        - name: rim
+          in: query
+          schema: { type: integer, minimum: 10, maximum: 26 }
+        - name: inStock
+          in: query
+          schema: { type: boolean }
+        - name: featured
+          in: query
+          schema: { type: boolean }
+        - name: ids
+          in: query
+          description: Lista separada por comas de IDs para revalidación de carrito
+          schema: { type: string }
+        - name: sort
+          in: query
+          schema:
+            type: string
+            enum: [price_asc, price_desc, newest]
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/LimitParam'
+      responses:
+        '200':
+          description: Listado paginado de productos activos
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: '#/components/schemas/PublicProductCard' }
+                  pagination: { $ref: '#/components/schemas/Pagination' }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /products/{slug}:
+    get:
+      tags: [Public Catalog]
+      summary: Obtener ficha técnica de un producto activo
+      x-use-case: [CU-02]
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Ficha completa del producto
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PublicProductDetail' }
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /filters:
+    get:
+      tags: [Public Catalog]
+      summary: Obtener marcas y combinaciones de medidas activas para selects encadenados
+      x-use-case: [CU-01]
+      parameters:
+        - name: brand
+          in: query
+          schema: { type: string }
+        - name: width
+          in: query
+          schema: { type: integer }
+        - name: profile
+          in: query
+          schema: { type: integer }
+      responses:
+        '200':
+          description: Opciones válidas de filtrado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  brands: { type: array, items: { type: string } }
+                  models: { type: array, items: { type: string } }
+                  widths: { type: array, items: { type: integer } }
+                  profiles: { type: array, items: { type: integer } }
+                  rims: { type: array, items: { type: integer } }
+
+  /settings/public:
+    get:
+      tags: [Public Catalog]
+      summary: Obtener datos públicos del comercio
+      x-use-case: [CU-01, CU-02, CU-03, CU-04, CU-15]
+      responses:
+        '200':
+          description: Datos comerciales públicos
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PublicSettings' }
+
+  /checkout:
+    post:
+      tags: [Public Checkout & Orders]
+      summary: Validar carrito (RN-03), crear pedido pendiente y generar preferencia Mercado Pago
+      description: Rate limit 10 peticiones por 15 minutos por IP. Exige cabecera `Idempotency-Key`. No descuenta ni reserva stock (RN-04).
+      x-use-case: [CU-04]
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema: { type: string, minLength: 8, maxLength: 128 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CheckoutRequest' }
+      responses:
+        '201':
+          description: Pedido creado y preferencia Checkout Pro generada
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code: { type: string, example: "MC-8K4P9Q2W" }
+                  token: { type: string }
+                  initPoint: { type: string, format: uri }
+                  total: { type: number, format: double }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          description: Conflicto de stock insuficiente o variación de precios (RN-03)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /orders/{code}:
+    get:
+      tags: [Public Checkout & Orders]
+      summary: Consultar estado público de un pedido mediante código y token
+      description: Rate limit 60 peticiones por hora por IP. Nunca expone datos completos innecesarios.
+      x-use-case: [CU-06]
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema: { type: string }
+        - name: token
+          in: query
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Estado y línea de tiempo del pedido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PublicOrderStatus' }
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /orders/{code}/retry-payment:
+    post:
+      tags: [Public Checkout & Orders]
+      summary: Generar nueva preferencia de Mercado Pago para un pedido pendiente con pago rechazado (RN-09)
+      x-use-case: [CU-06]
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token]
+              additionalProperties: false
+              properties:
+                token: { type: string }
+      responses:
+        '200':
+          description: Nueva preferencia generada
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  initPoint: { type: string, format: uri }
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /webhooks/mercadopago:
+    post:
+      tags: [Webhooks & Health]
+      summary: Recibir y procesar notificaciones firmadas de Mercado Pago
+      x-use-case: [CU-05]
+      parameters:
+        - name: x-signature
+          in: header
+          required: true
+          schema: { type: string }
+        - name: x-request-id
+          in: header
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                id: { oneOf: [{ type: string }, { type: integer }] }
+                type: { type: string }
+                action: { type: string }
+                data:
+                  type: object
+                  properties:
+                    id: { type: string }
+      responses:
+        '200':
+          description: Notificación recibida (nueva o duplicada idempotente)
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /withdrawal-requests:
+    post:
+      tags: [Public Checkout & Orders]
+      summary: Registrar solicitud de Botón de Arrepentimiento sin registro (RN-12)
+      description: Rate limit 5 peticiones por hora por IP. Plazo legal 10 días corridos.
+      x-use-case: [CU-14]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [orderCode, email]
+              additionalProperties: false
+              properties:
+                orderCode: { type: string, minLength: 4, maxLength: 24 }
+                email: { type: string, format: email }
+                reason: { type: string, maxLength: 500 }
+      responses:
+        '201':
+          description: Solicitud registrada
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id: { type: integer }
+                  status: { type: string, example: "PENDING" }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /health:
+    get:
+      tags: [Webhooks & Health]
+      summary: Verificar estado del backend y conexión a MySQL
+      x-use-case: [RF-25]
+      responses:
+        '200':
+          description: Servicio y base saludables
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: string, example: "ok" }
+                  db: { type: string, example: "up" }
+                  timestamp: { type: string, format: date-time }
+        '503':
+          description: Base de datos inaccesible
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+
+  /admin/auth/login:
+    post:
+      tags: [Admin Auth & Dashboard]
+      summary: Iniciar sesión administrativa (cookie httpOnly)
+      description: Rate limit 5 intentos por 15 minutos. Bloqueo de cuenta 15 min tras 5 fallos.
+      x-use-case: [CU-08]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              additionalProperties: false
+              properties:
+                email: { type: string, format: email }
+                password: { type: string, minLength: 8 }
+      responses:
+        '200':
+          description: Sesión iniciada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminProfile' }
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '423':
+          description: Cuenta bloqueada temporalmente por intentos fallidos
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /admin/auth/logout:
+    post:
+      tags: [Admin Auth & Dashboard]
+      summary: Cerrar sesión administrativa
+      x-use-case: [CU-08]
+      security: [{ cookieAuth: [] }]
+      responses:
+        '204':
+          description: Sesión cerrada
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /admin/auth/me:
+    get:
+      tags: [Admin Auth & Dashboard]
+      summary: Obtener perfil del administrador autenticado
+      x-use-case: [CU-08]
+      security: [{ cookieAuth: [] }]
+      responses:
+        '200':
+          description: Datos del admin en sesión
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminProfile' }
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /admin/dashboard:
+    get:
+      tags: [Admin Auth & Dashboard]
+      summary: Obtener indicadores operativos del dashboard
+      x-use-case: [CU-13, CU-15]
+      security: [{ cookieAuth: [] }]
+      responses:
+        '200':
+          description: Métricas en tiempo real
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  activeProducts: { type: integer }
+                  outOfStockProducts: { type: integer }
+                  lowStockProducts: { type: integer }
+                  pendingOrders: { type: integer }
+                  paidOrders: { type: integer }
+                  needsAttentionOrders: { type: integer }
+                  expiredPickupOrders: { type: integer }
+                  salesToday: { type: number, format: double }
+                  salesMonth: { type: number, format: double }
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /admin/products:
+    get:
+      tags: [Admin Products & Inventory]
+      summary: Listar todos los productos (activos e inactivos)
+      x-use-case: [CU-09]
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - name: q
+          in: query
+          schema: { type: string }
+        - name: isActive
+          in: query
+          schema: { type: boolean }
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/LimitParam'
+      responses:
+        '200':
+          description: Listado administrativo de productos
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items: { type: array, items: { $ref: '#/components/schemas/AdminProduct' } }
+                  pagination: { $ref: '#/components/schemas/Pagination' }
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      tags: [Admin Products & Inventory]
+      summary: Crear un producto con stock inicial
+      x-use-case: [CU-09]
+      security: [{ cookieAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AdminProductInput' }
+      responses:
+        '201':
+          description: Producto creado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminProduct' }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /admin/products/{id}:
+    get:
+      tags: [Admin Products & Inventory]
+      summary: Obtener detalle administrativo de un producto
+      x-use-case: [CU-09]
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/NumericIdParam'
+      responses:
+        '200':
+          description: Producto encontrado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminProduct' }
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags: [Admin Products & Inventory]
+      summary: Actualizar datos y especificaciones de un producto
+      x-use-case: [CU-09]
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/NumericIdParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AdminProductInput' }
+      responses:
+        '200':
+          description: Producto actualizado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminProduct' }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /admin/products/{id}/status:
+    patch:
+      tags: [Admin Products & Inventory]
+      summary: Activar o desactivar un producto sin borrarlo (RN-13)
+      x-use-case: [CU-09]
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/NumericIdParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [isActive]
+              additionalProperties: false
+              properties:
+                isActive: { type: boolean }
+      responses:
+        '200':
+          description: Estado actualizado
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /admin/products/{id}/images:
+    post:
+      tags: [Admin Products & Inventory]
+      summary: Subir imagen de producto (JPG/PNG/WebP ≤ 5 MB, convertida a WebP)
+      x-use-case: [CU-09]
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/NumericIdParam'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [image]
+              properties:
+                image: { type: string, format: binary }
+                altEs: { type: string, maxLength: 200 }
+                altEn: { type: string, maxLength: 200 }
+                sortOrder: { type: integer, minimum: 0 }
+      responses:
+        '201':
+          description: Imagen procesada y almacenada en WebP
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ProductImage' }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /admin/products/{id}/images/{imageId}:
+    delete:
+      tags: [Admin Products & Inventory]
+      summary: Eliminar una imagen de producto
+      x-use-case: [CU-09]
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/NumericIdParam'
+        - name: imageId
+          in: path
+          required: true
+          schema: { type: integer, minimum: 1 }
+      responses:
+        '204':
+          description: Imagen eliminada
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /admin/inventory:
+    get:
+      tags: [Admin Products & Inventory]
+      summary: Listar existencias y stocks mínimos
+      x-use-case: [CU-10]
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - name: lowStockOnly
+          in: query
+          schema: { type: boolean }
+        - name: outOfStockOnly
+          in: query
+          schema: { type: boolean }
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/LimitParam'
+      responses:
+        '200':
+          description: Inventario paginado
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /admin/inventory/{productId}/movements:
+    get:
+      tags: [Admin Products & Inventory]
+      summary: Consultar historial de movimientos de inventario de un producto
+      x-use-case: [CU-10]
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - name: productId
+          in: path
+          required: true
+          schema: { type: integer, minimum: 1 }
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/LimitParam'
+      responses:
+        '200':
+          description: Historial de movimientos
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      tags: [Admin Products & Inventory]
+      summary: Registrar movimiento manual de stock (IN, OUT, ADJUST) con motivo
+      x-use-case: [CU-10]
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - name: productId
+          in: path
+          required: true
+          schema: { type: integer, minimum: 1 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [type, quantity, reason]
+              additionalProperties: false
+              properties:
+                type: { type: string, enum: [IN, OUT, ADJUST] }
+                quantity: { type: integer, description: "Positivo para IN/OUT; delta firmado (!= 0) o stock objetivo según regla de ADJUST" }
+                reason: { type: string, minLength: 3, maxLength: 255 }
+      responses:
+        '201':
+          description: Movimiento aplicado y stock actualizado
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /admin/inventory/{productId}/min-stock:
+    patch:
+      tags: [Admin Products & Inventory]
+      summary: Actualizar stock mínimo de alerta (RN-07)
+      x-use-case: [CU-10]
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - name: productId
+          in: path
+          required: true
+          schema: { type: integer, minimum: 1 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [minStock]
+              additionalProperties: false
+              properties:
+                minStock: { type: integer, minimum: 0 }
+      responses:
+        '200':
+          description: Stock mínimo actualizado
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /admin/orders:
+    get:
+      tags: [Admin Orders & Postventa]
+      summary: Listar pedidos con filtros por estado, atención o búsqueda
+      x-use-case: [CU-11]
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - name: status
+          in: query
+          schema: { $ref: '#/components/schemas/OrderStatusEnum' }
+        - name: needsAttention
+          in: query
+          schema: { type: boolean }
+        - name: expiredPickup
+          in: query
+          schema: { type: boolean }
+        - name: q
+          in: query
+          schema: { type: string }
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/LimitParam'
+      responses:
+        '200':
+          description: Listado paginado de pedidos
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /admin/orders/{id}:
+    get:
+      tags: [Admin Orders & Postventa]
+      summary: Obtener detalle completo de un pedido (ítems, pagos, historial)
+      x-use-case: [CU-11, CU-12]
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/NumericIdParam'
+      responses:
+        '200':
+          description: Detalle completo del pedido
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /admin/orders/{id}/status:
+    patch:
+      tags: [Admin Orders & Postventa]
+      summary: Ejecutar transición de estado permitida del pedido
+      x-use-case: [CU-11]
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/NumericIdParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              additionalProperties: false
+              properties:
+                status: { type: string, enum: [PREPARING, READY_FOR_PICKUP, CANCELLED] }
+                reason: { type: string, maxLength: 255 }
+      responses:
+        '200':
+          description: Estado actualizado y registrado en historial
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /admin/orders/{id}/deliver:
+    post:
+      tags: [Admin Orders & Postventa]
+      summary: Registrar entrega presencial validando código de retiro y DNI (RN-10)
+      x-use-case: [CU-11]
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/NumericIdParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [pickupCode, dniVerified]
+              additionalProperties: false
+              properties:
+                pickupCode: { type: string, minLength: 8, maxLength: 12 }
+                dniVerified: { type: boolean, enum: [true] }
+                notes: { type: string, maxLength: 255 }
+      responses:
+        '200':
+          description: Pedido marcado como Entregado
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /admin/orders/{id}/refund:
+    post:
+      tags: [Admin Orders & Postventa]
+      summary: Cancelar pedido pagado/disponible con reembolso total en Mercado Pago y devolución de stock (RN-11)
+      x-use-case: [CU-12, CU-14]
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/NumericIdParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason]
+              additionalProperties: false
+              properties:
+                reason: { type: string, minLength: 3, maxLength: 255 }
+      responses:
+        '200':
+          description: Reembolso emitido, stock restituido y pedido cancelado
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /admin/withdrawal-requests:
+    get:
+      tags: [Admin Orders & Postventa]
+      summary: Listar solicitudes del Botón de Arrepentimiento
+      x-use-case: [CU-14]
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - name: status
+          in: query
+          schema: { type: string, enum: [PENDING, APPROVED, REJECTED, COMPLETED] }
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/LimitParam'
+      responses:
+        '200':
+          description: Listado paginado de solicitudes
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /admin/withdrawal-requests/{id}:
+    patch:
+      tags: [Admin Orders & Postventa]
+      summary: Actualizar o resolver solicitud de arrepentimiento
+      x-use-case: [CU-14]
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/NumericIdParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              additionalProperties: false
+              properties:
+                status: { type: string, enum: [APPROVED, REJECTED, COMPLETED] }
+                resolutionNotes: { type: string, maxLength: 500 }
+      responses:
+        '200':
+          description: Solicitud actualizada
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /admin/settings:
+    get:
+      tags: [Admin Orders & Postventa]
+      summary: Consultar configuración completa del comercio
+      x-use-case: [CU-15]
+      security: [{ cookieAuth: [] }]
+      responses:
+        '200':
+          description: Configuración del comercio
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    put:
+      tags: [Admin Orders & Postventa]
+      summary: Actualizar configuración del comercio (con auditoría)
+      x-use-case: [CU-15]
+      security: [{ cookieAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PublicSettings' }
+      responses:
+        '200':
+          description: Configuración actualizada
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+components:
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: connect.sid
+
+  parameters:
+    PageParam:
+      name: page
+      in: query
+      schema: { type: integer, minimum: 1, default: 1 }
+    LimitParam:
+      name: limit
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 50, default: 12 }
+    NumericIdParam:
+      name: id
+      in: path
+      required: true
+      schema: { type: integer, minimum: 1 }
+
+  responses:
+    BadRequest:
+      description: Error de validación de entrada
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorResponse' }
+    Unauthorized:
+      description: No autenticado o firma inválida
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorResponse' }
+    NotFound:
+      description: Recurso no encontrado
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorResponse' }
+    Conflict:
+      description: Conflicto de negocio o estado inválido
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorResponse' }
+    TooManyRequests:
+      description: Límite de peticiones excedido
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorResponse' }
+
+  schemas:
+    OrderStatusEnum:
+      type: string
+      enum: [PENDING_PAYMENT, PAID, PREPARING, READY_FOR_PICKUP, DELIVERED, CANCELLED]
+
+    Pagination:
+      type: object
+      properties:
+        page: { type: integer }
+        limit: { type: integer }
+        total: { type: integer }
+        totalPages: { type: integer }
+
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code: { type: string, example: "STOCK_INSUFFICIENT" }
+            message: { type: string }
+            details:
+              type: array
+              items: { type: object }
+
+    ProductImage:
+      type: object
+      properties:
+        id: { type: integer }
+        path: { type: string }
+        altEs: { type: string }
+        altEn: { type: string }
+        sortOrder: { type: integer }
+
+    PublicProductCard:
+      type: object
+      properties:
+        id: { type: integer }
+        sku: { type: string }
+        slug: { type: string }
+        brand: { type: string }
+        model: { type: string }
+        width: { type: integer }
+        profile: { type: integer }
+        rimDiameter: { type: integer }
+        loadIndex: { type: string }
+        speedIndex: { type: string }
+        construction: { type: string }
+        application: { type: string }
+        price: { type: number, format: double }
+        stock: { type: integer }
+        minStock: { type: integer }
+        availability: { type: string, enum: [IN_STOCK, LOW_STOCK, OUT_OF_STOCK] }
+        primaryImage: { $ref: '#/components/schemas/ProductImage' }
+
+    PublicProductDetail:
+      allOf:
+        - $ref: '#/components/schemas/PublicProductCard'
+        - type: object
+          properties:
+            descriptionEs: { type: string }
+            descriptionEn: { type: string }
+            compatibleVehiclesEs: { type: string, nullable: true }
+            compatibleVehiclesEn: { type: string, nullable: true }
+            images:
+              type: array
+              items: { $ref: '#/components/schemas/ProductImage' }
+
+    AdminProduct:
+      allOf:
+        - $ref: '#/components/schemas/PublicProductDetail'
+        - type: object
+          properties:
+            brandId: { type: integer }
+            isActive: { type: boolean }
+            isFeatured: { type: boolean }
+            createdAt: { type: string, format: date-time }
+            updatedAt: { type: string, format: date-time }
+
+    AdminProductInput:
+      type: object
+      required: [sku, slug, brandId, model, width, profile, rimDiameter, loadIndex, speedIndex, construction, application, descriptionEs, descriptionEn, price]
+      additionalProperties: false
+      properties:
+        sku: { type: string, maxLength: 64 }
+        slug: { type: string, maxLength: 191 }
+        brandId: { type: integer, minimum: 1 }
+        model: { type: string, maxLength: 120 }
+        width: { type: integer, minimum: 100, maximum: 400 }
+        profile: { type: integer, minimum: 20, maximum: 95 }
+        rimDiameter: { type: integer, minimum: 10, maximum: 26 }
+        loadIndex: { type: string, maxLength: 10 }
+        speedIndex: { type: string, maxLength: 5 }
+        construction: { type: string, maxLength: 20 }
+        application: { type: string, maxLength: 80 }
+        descriptionEs: { type: string }
+        descriptionEn: { type: string }
+        compatibleVehiclesEs: { type: string, nullable: true }
+        compatibleVehiclesEn: { type: string, nullable: true }
+        price: { type: number, format: double, exclusiveMinimum: 0 }
+        isFeatured: { type: boolean }
+        initialStock: { type: integer, minimum: 0 }
+        minStock: { type: integer, minimum: 0 }
+
+    PublicSettings:
+      type: object
+      properties:
+        tradeName: { type: string }
+        legalName: { type: string }
+        cuit: { type: string }
+        address: { type: string }
+        mapsUrl: { type: string }
+        pickupHoursEs: { type: string }
+        pickupHoursEn: { type: string }
+        phone: { type: string }
+        whatsapp: { type: string }
+        contactEmail: { type: string }
+        instagramUrl: { type: string }
+        facebookUrl: { type: string }
+        maxUnitsPerOrder: { type: integer, minimum: 1 }
+        demoMode: { type: boolean }
+
+    CheckoutRequest:
+      type: object
+      required: [customer, items, acceptedTerms, acceptedPrivacy]
+      additionalProperties: false
+      properties:
+        locale: { type: string, enum: [es, en], default: es }
+        acceptedTerms: { type: boolean, enum: [true] }
+        acceptedPrivacy: { type: boolean, enum: [true] }
+        customer:
+          type: object
+          required: [firstName, lastName, email, phone, dni]
+          additionalProperties: false
+          properties:
+            firstName: { type: string, minLength: 2, maxLength: 80 }
+            lastName: { type: string, minLength: 2, maxLength: 80 }
+            email: { type: string, format: email, maxLength: 191 }
+            phone: { type: string, minLength: 6, maxLength: 40 }
+            dni: { type: string, minLength: 6, maxLength: 20 }
+        items:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            required: [productId, quantity, expectedUnitPrice]
+            additionalProperties: false
+            properties:
+              productId: { type: integer, minimum: 1 }
+              quantity: { type: integer, minimum: 1 }
+              expectedUnitPrice: { type: number, format: double, exclusiveMinimum: 0 }
+
+    PublicOrderStatus:
+      type: object
+      properties:
+        code: { type: string }
+        status: { $ref: '#/components/schemas/OrderStatusEnum' }
+        paymentStatus: { type: string, enum: [NONE, PENDING, APPROVED, REJECTED, CANCELLED, REFUNDED] }
+        canRetryPayment: { type: boolean }
+        pickupCode: { type: string, nullable: true }
+        total: { type: number, format: double }
+        createdAt: { type: string, format: date-time }
+        readyAt: { type: string, format: date-time, nullable: true }
+        deliveredAt: { type: string, format: date-time, nullable: true }
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              productName: { type: string }
+              tireSize: { type: string }
+              unitPrice: { type: number }
+              quantity: { type: integer }
+              lineTotal: { type: number }
+        timeline:
+          type: array
+          items:
+            type: object
+            properties:
+              status: { $ref: '#/components/schemas/OrderStatusEnum' }
+              at: { type: string, format: date-time }
+
+    AdminProfile:
+      type: object
+      properties:
+        id: { type: integer }
+        email: { type: string, format: email }
+        lastLoginAt: { type: string, format: date-time, nullable: true }

@@ -1,0 +1,46 @@
+{
+  "name": "cauchera",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Mi Caucho — Plataforma eCommerce para cauchera",
+  "workspaces": [
+    "backend",
+    "frontend"
+  ],
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "dev:backend": "npm --workspace=backend run dev",
+    "dev:frontend": "npm --workspace=frontend run dev",
+    "build": "npm --workspace=frontend run build",
+    "test": "npm --workspace=backend run test && npm --workspace=frontend run test",
+    "test:coverage": "npm --workspace=backend run test:coverage",
+    "test:e2e": "playwright test",
+    "test:backend": "npm --workspace=backend run test",
+    "test:frontend": "npm --workspace=frontend run test",
+    "lint": "eslint backend/src backend/tests frontend/src frontend/tests db/scripts scripts",
+    "format": "prettier --write \"backend/**/*.{js,json}\" \"frontend/**/*.{js,jsx,css,json,html}\" \"db/scripts/**/*.js\" \"scripts/**/*.mjs\" \"docs/**/*.md\"",
+    "format:check": "prettier --check \"backend/**/*.{js,json}\" \"frontend/**/*.{js,jsx,css,json,html}\" \"db/scripts/**/*.js\" \"scripts/**/*.mjs\"",
+    "db:migrate": "node db/scripts/migrate.js",
+    "db:seed": "node db/scripts/seed.js",
+    "db:backup": "node db/scripts/backup.js",
+    "db:restore": "node db/scripts/restore.js",
+    "admin:create": "node db/scripts/create-admin.js"
+  },
+  "overrides": {
+    "mysql2": "^3.27.0",
+    "express-mysql-session": {
+      "mysql2": "^3.27.0"
+    }
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@eslint/js": "^9.22.0",
+    "@playwright/test": "^1.66.1",
+    "eslint": "^9.22.0",
+    "eslint-config-prettier": "^10.1.1",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "globals": "^16.0.0",
+    "prettier": "^3.5.3"
+  }
+}

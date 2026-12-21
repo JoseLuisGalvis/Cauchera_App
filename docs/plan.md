@@ -1,0 +1,171 @@
+# Plan de Trabajo — Mi Caucho (`cauchera`)
+
+**Proyecto:** Mi Caucho — Plataforma eCommerce para Cauchera  
+**Versión:** 1.0 (Etapa E2)  
+**Fecha:** 2026-12-18  
+**Referencias:** [SRS.md](./SRS.md), [architecture.md](./architecture.md), [ADRs.md](./ADRs.md), [openapi.yaml](./openapi.yaml)  
+**Acuerdo operativo (Opción A):** El desarrollo, pruebas y demostración de `E3` a `E11` se ejecutan **100 % en local (Windows)**. En `E12` se entregan las configuraciones, scripts de respaldo y manual de despliegue listos para VPS Ubuntu 24.04 (`D13`) sin requerir contratar un servidor ahora.
+
+---
+
+## Convenciones del Plan
+
+- **Regla de trazabilidad (Gate E2):** Cada tarea está justificada explícitamente por uno o más requisitos (`RF`/`RNF`/`RN`) o decisiones cerradas (`ADR-01`..`ADR-15`).
+- **Calidad continua:** Seguridad, pruebas automatizadas e i18n (`es.json`/`en.json`) se implementan dentro de cada etapa, nunca al final.
+- **Ramas sugeridas:** Una rama por etapa (`stage/03-environment`, `stage/04-database`, ..., `stage/12-deploy`) y Conventional Commits en inglés (`ADR-15`).
+
+---
+
+## E3 — Entorno y Base Técnica
+
+**Objetivo:** Monorepo funcionando en local, tema claro/oscuro e i18n listos, y pipeline de CI en verde.
+
+| ID        | Tarea                                                                                                                                                                                                                      | Justificación                         | Dependencias | Prioridad | Pruebas asociadas                                          | Criterio de finalización                                                              |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- | ------------ | --------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| **T-3.1** | Crear estructura de monorepo (`frontend/`, `backend/`, `db/`, `docs/`), scripts raíz (`npm run dev`, `lint`, `test`) y `.env.example` sin secretos.                                                                        | RNF-04, RNF-07, ADR-15                | E2           | Must      | Ejecución de scripts raíz                                  | Estructura idéntica a sección 9; `.env` en `.gitignore`.                              |
+| **T-3.2** | Configurar `docker-compose.yml` con MySQL 8 (`utf8mb4_0900_ai_ci`) para desarrollo y base de pruebas aislada.                                                                                                              | RNF-05, RNF-08, ADR-13                | T-3.1        | Must      | Conexión de prueba a MySQL                                 | MySQL levanta y acepta conexiones desde el backend local.                             |
+| **T-3.3** | Inicializar backend Node.js + Express (`/api/v1/health`, `helmet`, `cors`, `pino`/`pino-http`, `requestId`, `AppError`, `errorHandler`, `env.js`, `db.js` con `withTransaction`).                                          | RF-25, RNF-04, RNF-07, ADR-09         | T-3.1, T-3.2 | Must      | Test integración `GET /api/v1/health` (200 y 503)          | Backend responde `/health`, loguea sanitizado y formatea errores estándar.            |
+| **T-3.4** | Inicializar frontend React + Vite (ES2022), React Router, Bootstrap 5.3 + Bootstrap Icons, `tokens.css` (Light/Dark), `ThemeContext`, `i18next` (`es.json`/`en.json`), `apiClient.js` (`fetch` nativo) y página de prueba. | RF-06, RNF-02, RNF-03, ADR-12, ADR-15 | T-3.1        | Must      | Test unitario de `ThemeContext`/i18n + verificación manual | Cambio ES/EN y Light/Dark funciona, actualiza `<html lang>` y persiste tras recargar. |
+| **T-3.5** | Configurar ESLint, Prettier, Vitest y workflow `.github/workflows/ci.yml` (lint + tests + `npm audit --audit-level=high`).                                                                                                 | RNF-04, RNF-07, RNF-09                | T-3.3, T-3.4 | Must      | Corrida local de `lint`, `test` y validación YAML CI       | `npm run lint` y `npm test` pasan en verde sin errores.                               |
+
+**Gate E3:** `npm run dev` levanta frontend + backend; CI en verde; cambio de tema e idioma funciona y persiste.
+
+---
+
+## E4 — Base de Datos
+
+**Objetivo:** Esquema completo de 16 tablas, migrador propio, catálogo inicial de 16 cauchos y creación segura del primer admin.
+
+| ID        | Tarea                                                                                                                                                                    | Justificación                        | Dependencias | Prioridad | Pruebas asociadas                                               | Criterio de finalización                                           |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------ | ------------ | --------- | --------------------------------------------------------------- | ------------------------------------------------------------------ |
+| **T-4.1** | Escribir `db/migrations/001_init.sql` con las 16 tablas, FKs `ON DELETE RESTRICT`, `CHECK (stock >= 0)`, `CHECK (price > 0)`, `CHECK (quantity > 0)`, `ENUM`s e índices. | RNF-05, RN-01..RN-13, ADR-09, ADR-10 | T-3.2        | Must      | Test integración de constraints (rechaza stock < 0 y price ≤ 0) | Migración ejecuta limpia desde BD vacía.                           |
+| **T-4.2** | Implementar migrador propio `db/scripts/migrate.js` (`npm run db:migrate`) con tabla `schema_migrations` y ejecución idempotente.                                        | ADR-10                               | T-4.1        | Must      | Ejecutar `db:migrate` dos veces seguidas sin error              | Registra `001_init.sql` y no reaplica versiones ya ejecutadas.     |
+| **T-4.3** | Crear `db/seeds/seeds.sql` con marcas Bridgestone/Firestone, los 16 modelos del Anexo A (precios/stock demo), inventario inicial y `business_settings` demo.             | RF-02, RF-21, ADR-02                 | T-4.1, T-4.2 | Must      | Consulta SQL verificando 16 productos activos (8 BS + 8 FS)     | Seed idempotente corre sin errores y carga los 16 modelos exactos. |
+| **T-4.4** | Implementar `db/scripts/create-admin.js` (`npm run admin:create`) con hash `bcrypt` costo 12 e inserción validada en `admins`.                                           | RF-16, RNF-04, ADR-11                | T-4.1        | Must      | Test unitario/CLI creando admin y verificando hash bcrypt       | Primer admin creado por CLI sin registro público.                  |
+| **T-4.5** | Generar/exportar artefactos de modelado en `db/model/` (DER visual exportado y guía/archivo de modelo compatible con MySQL Workbench).                                   | ADR-09                               | T-4.1        | Must      | Verificación visual del DER contra `001_init.sql`               | DER exportado y sincronizado con las 16 tablas.                    |
+
+**Gate E4:** Migración y seed corren desde cero sin errores; restricciones rechazan stock negativo y precio cero; DER exportado.
+
+---
+
+## E5 — Panel Administrativo (Paso 1: Abastecer)
+
+**Objetivo:** El administrador inicia sesión de forma segura, consulta indicadores y administra productos, fotos WebP, inventario y configuración.
+
+| ID        | Tarea                                                                                                                                                                                                                                                                 | Justificación                               | Dependencias | Prioridad | Pruebas asociadas                                                                        | Criterio de finalización                                                              |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- | ------------ | --------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| **T-5.1** | Implementar módulo `admin-auth` (`login`, `logout`, `me`), `express-session` + `express-mysql-session` (30 min inactividad), bloqueo 15 min tras 5 fallos, rate limit 5/15m y middleware `originCheck` (CSRF).                                                        | RF-16, RNF-04, ADR-11                       | E4           | Must      | Tests integración: 401 sin sesión, login OK, bloqueo 5 intentos, rechazo Origin inválido | Toda ruta `/admin/*` protegida y sesión auditada en MySQL.                            |
+| **T-5.2** | Implementar servicio transversal de auditoría (`audit_logs`) y módulo `settings` (`GET/PUT /admin/settings`, `GET /settings/public`) + `GET /admin/dashboard`.                                                                                                        | RF-17, RF-21, RNF-04                        | T-5.1        | Must      | Tests integración dashboard y auditoría `before`/`after`                                 | Dashboard devuelve métricas exactas; cambios en settings se auditan.                  |
+| **T-5.3** | Implementar módulo `products` admin (listar, crear, editar, activar/desactivar sin borrar RN-13) + subida/borrado de imágenes con `multer` + validación mágica + `sharp` a WebP ≤ 5 MB.                                                                               | RF-18, RN-13, RNF-01, RNF-04                | T-5.1, T-5.2 | Must      | Tests integración ABM productos, baja lógica y subida WebP/rechazo archivo inválido      | Admin puede crear/editar productos con fotos WebP y desactivarlos sin borrado físico. |
+| **T-5.4** | Implementar módulo `inventory` admin (`GET /inventory`, movimientos `IN`/`OUT`/`ADJUST` con motivo en transacción, `min-stock`, historial).                                                                                                                           | RF-19, RN-07, RNF-05                        | T-5.1, T-5.2 | Must      | Tests integración movimientos, historial y rechazo de stock negativo (≥ 80 % cobertura)  | Movimientos trazables y stock nunca negativo.                                         |
+| **T-5.5** | Construir UI del panel `/admin/*` con `React.lazy`: Login, layout con sidebar/offcanvas móvil, Dashboard, Productos (form + fotos), Inventario y Configuración, con tablas responsivas a tarjetas `< 768 px`, modales de confirmación, toasts e i18n ES/EN (sin AOS). | RF-16..RF-19, RF-21, RNF-01, RNF-02, ADR-15 | T-5.1..T-5.4 | Must      | Verificación responsive `360 px` y flujo E2E de alta de producto                         | Admin carga producto real con foto y stock; tablas legibles a `360 px`.               |
+
+**Gate E5:** Admin carga producto real con fotos y stock; sin sesión recibe `401` en toda ruta admin; tablas legibles a `360 px`.
+
+---
+
+## E6 — Tienda Pública (Pasos 2 y 3: Descubrir y Elegir)
+
+**Objetivo:** Experiencia completa de descubrimiento, búsqueda tolerante, filtros en URL y ficha técnica optimizada.
+
+| ID        | Tarea                                                                                                                                                                                                                                                                                         | Justificación                              | Dependencias | Prioridad | Pruebas asociadas                                                 | Criterio de finalización                                                                    |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ | ------------ | --------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| **T-6.1** | Implementar endpoints públicos `GET /products` (paginación ≤ 50, filtros, búsqueda tolerante de medida y sinónimos D2), `GET /products/:slug` y `GET /filters`.                                                                                                                               | RF-02, RF-03, RF-04, RF-05, ADR-02         | E4, T-5.3    | Must      | Tests unitarios normalizador + integración filtros/búsqueda/404   | Consultas equivalentes (`205/55R16`, `205 55 16`, `cubiertas`) devuelven mismos resultados. |
+| **T-6.2** | Implementar utilidades `formatPrice.js` (ARS), `formatTireSize.js` y `tireIndexes.js` (equivalencias estándar kg y km/h) + Navbar fija, Footer 3 columnas, 404 con buscador y pantalla de error con reintentar.                                                                               | RF-05, RF-06, RF-25, RNF-02                | T-3.4        | Must      | Tests unitarios de `formatPrice`, `formatTireSize`, `tireIndexes` | Componentes base accesibles (WCAG AA, foco 3 px, botones ≥ 44 px).                          |
+| **T-6.3** | Construir Home (hero WebP + AOS condicional, buscador rápido por medida, 3 beneficios, destacados) y Catálogo (grilla `1/2/4` cols, filtros sidebar/offcanvas sincronizados en URL, skeletons, estado vacío).                                                                                 | RF-01, RF-02, RF-03, RF-04, RNF-01, RNF-02 | T-6.1, T-6.2 | Must      | Verificación responsive `360/768/1280 px` + Lighthouse Home       | Grilla `4/2/1` verificada; filtros persisten en URL.                                        |
+| **T-6.4** | Construir Ficha técnica (`/cauchos/:slug`): galería WebP, specs dinámicas (sin vacíos), "¿Qué significa la medida?", vehículos compatibles condicional, breadcrumb, barra inferior fija móvil, WhatsApp prellenado, `tel:` y SEO básico (OG, `sitemap.xml`, `robots.txt`, JSON-LD `Product`). | RF-05, RF-25, RN-07, RNF-01, RNF-03        | T-6.1, T-6.2 | Must      | Verificación Ficha + Lighthouse ≥ 90 en Home y Ficha              | Ficha muestra todos los bloques requeridos y cumple Lighthouse ≥ 90.                        |
+
+**Gate E6:** Productos provienen de MySQL; filtros y búsqueda tolerante pasan pruebas; grilla `4/2/1` verificada; Lighthouse ≥ 90 en home y ficha.
+
+---
+
+## E7 — Carrito (Paso 3: Elegir)
+
+**Objetivo:** Carrito persistente, accesible y sincronizado en tiempo real con precios y stock del servidor.
+
+| ID        | Tarea                                                                                                                                                                                             | Justificación         | Dependencias | Prioridad | Pruebas asociadas                                                                             | Criterio de finalización                                   |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- | ------------ | --------- | --------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| **T-7.1** | Implementar `CartContext` y hook `useCart` con persistencia en `localStorage` (`productId` + `quantity`), topes por stock y `max_units_per_order` (RN-02) y acción "Deshacer" durante 5 segundos. | RF-07, RN-02, ADR-12  | T-6.2        | Must      | Tests unitarios `CartContext` (límites, subtotales, undo 5s)                                  | Carrito persiste entre recargas y cambios de tema/idioma.  |
+| **T-7.2** | Implementar revalidación automática de precios, estado activo y stock contra `GET /api/v1/products?ids=...` al abrir el carrito, marcando en amarillo cambios detectados.                         | RF-08, RN-01, RN-03   | T-7.1, T-6.1 | Must      | Test integración/E2E: cambio de precio o stock desde admin → alerta amarilla al abrir carrito | Cualquier desfasaje se informa antes de pasar al checkout. |
+| **T-7.3** | Construir `CartOffcanvas` (pantalla completa `< 576 px`, lateral en `≥ 576 px`), página `/carrito` y pulso animado del contador en Navbar.                                                        | RF-07, RNF-02, RNF-03 | T-7.1, T-7.2 | Must      | Verificación responsive `360 px` y navegación por teclado                                     | Flujo Ficha → Carrito → Checkout fluido y usable.          |
+
+**Gate E7:** Un cambio de precio o stock hecho desde el admin se refleja y avisa visualmente al abrir el carrito.
+
+---
+
+## E8 — Checkout y Mercado Pago (Pasos 4, 5 y 6: Comprar, Pagar, Confirmar)
+
+**Objetivo:** Compra sin registro, pago electrónico inmediato en Mercado Pago Checkout Pro, confirmación solo por webhook/conciliación y cero sobreventa.
+
+| ID        | Tarea                                                                                                                                                                                                                                                                                                                                             | Justificación                                     | Dependencias | Prioridad | Pruebas asociadas                                                                                                        | Criterio de finalización                                                       |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- | ------------ | --------- | ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------ |
+| **T-8.1** | Implementar `mercadoPago.adapter.js` (SDK oficial `mercadopago` consultando docs vigentes: crear preferencia excluyendo `ticket`/`atm` con vencimiento 60 min y `X-Idempotency-Key`, consultar pago, buscar por `external_reference`, validar `x-signature` y reembolsar) y `mailer.adapter.js` (Brevo SMTP + plantilla ES/EN "Pago confirmado"). | RF-10, RF-11, RF-15, ADR-04, ADR-05, ADR-08       | E3           | Must      | Tests unitarios del adaptador y plantillas de email ES/EN                                                                | Integraciones externas aisladas en 2 adaptadores.                              |
+| **T-8.2** | Implementar `POST /api/v1/checkout` (rate limit 10/15m, `Idempotency-Key`, Zod `.strict()`, recálculo precios MySQL RN-03, `409` detallado, sin descontar stock RN-04, snapshot ítems RN-01, token 32 bytes hasheado) y `GET /orders/:code?token=` + `POST /orders/:code/retry-payment` (RN-09).                                                  | RF-10, RF-13, RN-01..RN-04, RN-09, RNF-04         | T-8.1, E4    | Must      | Tests integración: 409 precio/stock, doble clic idempotente, 404 sin token/ajeno, reintento (cobertura ≥ 80 %)           | Checkout nunca confía en precios del cliente ni duplica pedidos.               |
+| **T-8.3** | Implementar `POST /api/v1/webhooks/mercadopago` (firma `x-signature` → 401 si inválida, idempotencia `webhook_events`, verificación importe/moneda, descuento atómico RN-05, `pickup_code` 8 chars sin `0/O`/`1/I`, conflicto última unidad RN-06 con reembolso automático y `needs_attention`, `charged_back`).                                  | RF-11, RF-12, RN-05, RN-06, RN-10, RNF-05, RNF-06 | T-8.1, T-8.2 | Must      | Tests integración: firma inválida, duplicado, importe distinto, carrera concurrente por última unidad (cobertura ≥ 80 %) | Cero sobreventa; un pedido solo pasa a _Pagado_ por webhook o conciliación.    |
+| **T-8.4** | Implementar jobs `reconcilePayments.job.js` (c/15 min, pendientes > 10 min) y `cancelUnpaidOrders.job.js` (c/15 min, > 60 min respetando `in_process`, RN-08).                                                                                                                                                                                    | RF-14, RN-08, RNF-06                              | T-8.3        | Must      | Tests integración de ambos jobs (incluyendo exclusión de `in_process`)                                                   | Webhooks perdidos se recuperan y pedidos vencidos se cancelan automáticamente. |
+| **T-8.5** | Construir página `/checkout` (1 pantalla, validación `blur`, resumen sticky derecha en escritorio, tarjeta retiro + mapa, consentimientos, botón con spinner anti doble clic) y `/pedido/:code?token=` (línea de tiempo, polling 5s/2min, código copiable, botón reintentar pago).                                                                | RF-09, RF-13, RNF-02, RNF-03                      | T-8.2, T-7.3 | Must      | Pruebas en sandbox Mercado Pago con túnel HTTPS (D14)                                                                    | Compra completa en sandbox confirmada por webhook y código de retiro visible.  |
+
+**Gate E8:** Compra completa en sandbox; pedido pasa a _Pagado_ solo por webhook o conciliación; webhook duplicado e inválido no alteran nada; carrera por última unidad resuelta con reembolso.
+
+---
+
+## E9 — Gestión de Pedidos y Retiro (Pasos 7, 8 y 9: Preparar, Avisar, Retirar)
+
+**Objetivo:** Flujo administrativo completo desde _Pagado_ hasta _Entregado_ (o reembolsado), con emails ES/EN y seguimiento de plazos.
+
+| ID        | Tarea                                                                                                                                                                                                                                                                          | Justificación                              | Dependencias | Prioridad | Pruebas asociadas                                                                                     | Criterio de finalización                                             |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------ | ------------ | --------- | ----------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| **T-9.1** | Implementar endpoints admin de pedidos (`GET /admin/orders`, `GET /admin/orders/:id`, `PATCH /status` validando máquina de estados → 409 si inválida, `POST /deliver` con `pickup_code` + DNI, `POST /refund` con reembolso MP + movimiento `RETURN`, verificación contra MP). | RF-20, RN-10, RN-11, RNF-05                | E5, E8       | Must      | Tests unitarios máquina de estados + integración transiciones, entrega y reembolso + devolución stock | Toda transición queda en `order_status_history` y `audit_logs`.      |
+| **T-9.2** | Crear plantillas de email ES/EN restantes ("Disponible para retirar", "Recordatorio día 5", "Pedido cancelado") e implementar job `pickupReminders.job.js` (día 5 recordatorio único; día 8 marca "Retiro vencido" en dashboard).                                              | RF-15, RF-17, RF-24, RN-10, ADR-06, ADR-08 | T-9.1, T-8.1 | Must      | Tests integración día 5 (no duplica email) y día 8 ("Retiro vencido") + prueba envío Brevo ES/EN      | Emails llegan vía Brevo en ES y EN; alertas de vencimiento visibles. |
+| **T-9.3** | Construir vistas admin de Pedidos (listado con filtros por estado/`needs_attention`/vencidos, tarjetas en móvil `< 768 px`, detalle con pagos e historial, botones de transición, modal de entrega código+DNI y modal irreversible de reembolso).                              | RF-20, RNF-02, RNF-03                      | T-9.1, T-5.5 | Must      | Prueba E2E móvil (`360 px`) recorriendo _Pagado → Entregado_                                          | Flujo completo operable cómodamente desde celular.                   |
+
+**Gate E9:** Recorrido _Pagado → Entregado_ funciona en móvil; cada transición queda en historial y auditoría; emails llegan vía Brevo en ES y EN.
+
+---
+
+## E10 — Postventa y Marco Legal (Paso 10: Postventa)
+
+**Objetivo:** Cumplimiento normativo argentino y gestión completa del Botón de Arrepentimiento sin registro.
+
+| ID         | Tarea                                                                                                                                                                                                                                                                                | Justificación                        | Dependencias  | Prioridad | Pruebas asociadas                                                                                     | Criterio de finalización                                                        |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------ | ------------- | --------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| **T-10.1** | Implementar módulo `withdrawals` (`POST /withdrawal-requests` con rate limit 5/h y validación de 10 días corridos RN-12, email acuse; `GET` y `PATCH /admin/withdrawal-requests/:id` con auditoría).                                                                                 | RF-22, RN-12, RNF-04, RNF-10         | E8, E9        | Must      | Tests integración: dentro de 10 días (201), fuera de plazo (400), email ajeno (404), resolución admin | Solicitudes registradas y resolubles con trazabilidad.                          |
+| **T-10.2** | Construir páginas legales (`/terminos`, `/privacidad`, `/cookies`, `/arrepentimiento`), `CookieBanner` (primera visita con enlace y "Entendido"), `DemoBanner` fijo, datos del proveedor + Defensa del Consumidor en Footer y bandeja de Arrepentimientos en el panel admin (ES/EN). | RF-22, RF-23, RNF-10, ADR-01, ADR-15 | T-10.1, T-6.2 | Must      | Test E2E: Botón de Arrepentimiento desde Home sin login + persistencia banner Cookies                 | Botón visible desde la Home y operativo sin registro; textos legales completos. |
+
+**Gate E10:** Botón de Arrepentimiento visible desde la Home y funcionando sin registro; páginas legales, banner de cookies y aviso demo activos.
+
+---
+
+## E11 — Pruebas Integrales, Accesibilidad y Rendimiento
+
+**Objetivo:** Validación exhaustiva de los escenarios críticos de la sección 16, auditoría de seguridad OWASP, accesibilidad WCAG 2.1 AA y rendimiento Lighthouse.
+
+| ID         | Tarea                                                                                                                                                                                                                                               | Justificación                  | Dependencias | Prioridad | Pruebas asociadas                                                        | Criterio de finalización                                                   |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ | ------------ | --------- | ------------------------------------------------------------------------ | -------------------------------------------------------------------------- |
+| **T-11.1** | Completar suite unitaria e integración asegurando cobertura ≥ 80 % en `orders`, `payments` e `inventory`, cubriendo los 10 escenarios críticos obligatorios de la sección 16.                                                                       | RNF-09, RN-01..RN-13           | E5..E10      | Must      | `npm run test:coverage` en CI                                            | Cobertura ≥ 80 % en los 3 módulos críticos y 100 % de escenarios en verde. |
+| **T-11.2** | Implementar suite E2E con Playwright en viewport móvil (`390 px`) y escritorio (`1280 px`): recorrido completo de compra, revalidación de carrito, cambio idioma/tema, arrepentimiento, navegación solo con teclado y flujo admin.                  | RNF-02, RNF-03, RNF-09         | T-11.1       | Must      | `npx playwright test` en CI                                              | Todos los flujos E2E en verde en móvil y escritorio.                       |
+| **T-11.3** | Ejecutar auditoría de accesibilidad (`axe`), rendimiento (`Lighthouse` en Home, Catálogo, Ficha y Checkout), revisión de seguridad lista Sección 14 (`npm audit --audit-level=high`) y pruebas cross-browser (Chrome, Firefox, Edge, Safari/móvil). | RNF-01, RNF-03, RNF-04, RNF-08 | T-11.2       | Must      | Reportes Lighthouse ≥ 90, 0 hallazgos serios en axe, checklist seguridad | Metas de rendimiento, accesibilidad y seguridad cumplidas y documentadas.  |
+
+**Gate E11:** Todos los escenarios críticos en verde en CI; cobertura mínima cumplida; sin hallazgos serios de accesibilidad; Lighthouse ≥ 90.
+
+---
+
+## E12 — Despliegue y Operación (Preparación Producción — Acuerdo Opción A)
+
+**Objetivo:** Dejar lista toda la infraestructura como configuración, automatización de respaldos, monitoreo y manual operativo para pasar a VPS Ubuntu 24.04 cuando se disponga del servidor.
+
+| ID         | Tarea                                                                                                                                                                                                                                                                                                                          | Justificación                  | Dependencias   | Prioridad | Pruebas asociadas                                                                     | Criterio de finalización                                                     |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------ | -------------- | --------- | ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| **T-12.1** | Crear plantillas listas para producción en `deploy/`: configuración Nginx (TLS Let's Encrypt, HSTS, estáticos SPA, `/uploads`, proxy `/api/v1`), `ecosystem.config.cjs` (PM2), reglas firewall UFW (`22/80/443`) y script de despliegue con `npm run db:migrate`.                                                              | RNF-04, RNF-08, ADR-13         | E11            | Must      | Validación sintáctica de configs y prueba de build productivo local (`npm run build`) | Artefactos de despliegue listos y reproducibles.                             |
+| **T-12.2** | Crear scripts de backup diario (`mysqldump`, retención 14 días) y restauración verificada en local contra Docker MySQL, más rotación de logs (`logrotate`) y alertas por email ante `needs_attention` / webhooks fallidos.                                                                                                     | RNF-06, RNF-08, ADR-08, ADR-13 | T-12.1         | Must      | Prueba real de backup y restauración sobre BD local                                   | Restauración comprobada sin pérdida de datos y alertas operativas probadas.  |
+| **T-12.3** | Redactar `README.md` y `docs/operations.md`: instalación local, variables `.env`, guía paso a paso de puesta en marcha en VPS Ubuntu 24.04, monitoreo de `/health` y checklist completo de pase a real (dominio, credenciales productivas MP/Brevo, revisión legal, compra real de bajo monto + reembolso, quitar aviso demo). | RNF-08, RNF-10, ADR-01         | T-12.1, T-12.2 | Must      | Revisión completa del checklist de pase a producción                                  | Documentación autocontenida verificada contra sección 17 (E12) y sección 18. |
+
+**Gate E12:** Build y flujo completo verificados en entorno local equivalente a staging; scripts de backup/restauración probados; checklist de pase a producción y manual operativo completos.
+
+---
+
+## Resumen de Verificación del Gate E2
+
+- **Total de tareas planificadas (E3 a E12):** 38 tareas (`T-3.1` a `T-12.3`).
+- **Tareas sin requisito o ADR que la justifique:** `0` (`38/38` trazadas).
+- **Cobertura de flujo de negocio (Sección 5):** Pasos 1 a 10 cubiertos secuencialmente en `E5`–`E10`.

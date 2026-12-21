@@ -1,0 +1,541 @@
+{
+  "brand": {
+    "name": "Mi Caucho",
+    "tagline": "Car tires in Buenos Aires — Online payment and in-store pickup"
+  },
+  "demoBanner": "Demo site — payments are processed in a sandbox environment",
+  "nav": {
+    "home": "Home",
+    "products": "Tires",
+    "admin": "Admin panel",
+    "toggleMenu": "Toggle navigation menu",
+    "toggleThemeLight": "Switch to light theme",
+    "toggleThemeDark": "Switch to dark theme",
+    "language": "Language",
+    "cart": "Cart"
+  },
+  "common": {
+    "save": "Save",
+    "saving": "Saving...",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "edit": "Edit",
+    "delete": "Delete",
+    "close": "Close",
+    "search": "Search",
+    "loading": "Loading...",
+    "retry": "Retry",
+    "previous": "Previous",
+    "next": "Next",
+    "actions": "Actions",
+    "active": "Active",
+    "inactive": "Inactive",
+    "yes": "Yes",
+    "no": "No",
+    "backToStore": "Back to store",
+    "errorTitle": "Something went wrong",
+    "errorGeneric": "We could not load the data. Please try again in a moment."
+  },
+  "availability": {
+    "IN_STOCK": "In stock",
+    "LOW_STOCK": "Low stock",
+    "OUT_OF_STOCK": "Out of stock"
+  },
+  "home": {
+    "seoTitle": "Mi Caucho — Car tires in Buenos Aires",
+    "seoDescription": "Shop Bridgestone and Firestone tires in Buenos Aires with live stock, Mercado Pago checkout and local pickup.",
+    "heroTitle": "Car tires with real-time stock and CABA store pickup",
+    "heroSubtitle": "Find your exact tire size, pay securely online with Mercado Pago and pick up at our store within 7 calendar days.",
+    "ctaProducts": "Browse tires",
+    "quickSearchTitle": "Quick tire size finder",
+    "quickSearchWidth": "Width",
+    "quickSearchProfile": "Profile",
+    "quickSearchRim": "Rim diameter",
+    "quickSearchAny": "Any",
+    "quickSearchBtn": "Find tires",
+    "benefits": {
+      "mpTitle": "Secure Mercado Pago checkout",
+      "mpDesc": "Pay electronically with card, account balance or Mercado Pago credit in ARS with VAT included.",
+      "pickupTitle": "In-store pickup in CABA",
+      "pickupDesc": "Pick up with your pickup code and ID within 7 calendar days after ready notification.",
+      "stockTitle": "Verified real stock",
+      "stockDesc": "Prices and availability synced directly from our inventory with zero overselling."
+    },
+    "featuredTitle": "Featured tires",
+    "viewAll": "View full catalog",
+    "withdrawalTitle": "Right of withdrawal (Law 24.240)",
+    "withdrawalDesc": "You have 10 calendar days from purchase or delivery to cancel at no cost, no account required."
+  },
+  "catalog": {
+    "seoTitle": "Tire catalog — Mi Caucho",
+    "seoDescription": "Filter tires by brand, model and size. Verified stock and final ARS prices with VAT included.",
+    "title": "Tire catalog",
+    "searchPlaceholder": "e.g. 205/55 R16, 205 55 16, Bridgestone...",
+    "searchBtn": "Search",
+    "filtersBtn": "Filters",
+    "filtersTitle": "Filter tires",
+    "brand": "Brand",
+    "model": "Model",
+    "width": "Width (mm)",
+    "profile": "Profile (%)",
+    "rim": "Rim diameter",
+    "all": "All",
+    "inStockOnly": "In stock only",
+    "sortLabel": "Sort by",
+    "sortNewest": "Featured",
+    "sortPriceAsc": "Price: low to high",
+    "sortPriceDesc": "Price: high to low",
+    "clearFilters": "Clear filters",
+    "viewResults": "View {{count}} results",
+    "resultsCount": "{{count}} tires found",
+    "resultsCountSingle": "1 tire found",
+    "emptyTitle": "No tires match these filters",
+    "emptySubtitle": "Try another size or clear the active filters.",
+    "viewMore": "View details"
+  },
+  "productDetail": {
+    "breadcrumbHome": "Home",
+    "breadcrumbCatalog": "Tires",
+    "sku": "SKU",
+    "vatIncluded": "Final price in ARS (VAT included)",
+    "quantity": "Quantity",
+    "addToCart": "Add to cart",
+    "addedPreview": "Full shopping cart activates in Stage E7 (next stage).",
+    "outOfStockCta": "Out of stock",
+    "whatsappCta": "Ask on WhatsApp",
+    "whatsappMessage": "Hello, I would like to ask about the tire {{model}} {{size}}",
+    "callCta": "Call us",
+    "pickupHoursLabel": "Store & pickup hours",
+    "specsTitle": "Technical specifications",
+    "specs": {
+      "width": "Width",
+      "profile": "Aspect ratio",
+      "rimDiameter": "Rim diameter",
+      "loadIndex": "Load index",
+      "speedIndex": "Speed rating",
+      "construction": "Construction",
+      "constructionRadial": "Radial (R)",
+      "application": "Application"
+    },
+    "meaningTitle": "What does the size mean?",
+    "meaning": {
+      "width": "Tread width",
+      "widthValue": "{{value}} mm",
+      "profile": "Sidewall height (aspect ratio)",
+      "profileValue": "{{value}} % of width",
+      "constructionRim": "Construction & rim",
+      "constructionRimValue": "Radial (R) for {{value}}-inch rim",
+      "loadIndex": "Max load per tire (index {{code}})",
+      "loadIndexValue": "Up to {{kg}} kg",
+      "speedIndex": "Max speed rating (symbol {{code}})",
+      "speedIndexValue": "Up to {{kmh}} km/h"
+    },
+    "descriptionTitle": "Description",
+    "compatibleTitle": "Compatible vehicles (indicative guide)",
+    "compatibleDisclaimer": "Check the size printed on your tire sidewall or your vehicle manual."
+  },
+  "cart": {
+    "title": "Your cart",
+    "empty": "Your cart is empty.",
+    "addedToast": "{{name}} added to your cart.",
+    "revalidating": "Checking live prices and stock...",
+    "revalidateBtn": "Refresh availability",
+    "changesBanner": "Some items changed in price or stock since you added them. Review the yellow highlights below.",
+    "itemRemoved": "Item removed from cart.",
+    "undo": "Undo",
+    "remove": "Remove from cart",
+    "unavailableItem": "Unavailable item",
+    "summaryTitle": "Order summary",
+    "subtotalLabel": "Subtotal ({{count}})",
+    "pickupLabel": "In-store pickup (CABA)",
+    "pickupFree": "Free",
+    "totalLabel": "Total (VAT included)",
+    "pickupNote": "In-store pickup in CABA within 7 calendar days. No shipping.",
+    "goToCheckout": "Proceed to checkout",
+    "removeUnavailableFirst": "Remove out-of-stock items to continue",
+    "viewFullCart": "View full cart",
+    "continueShopping": "Continue shopping",
+    "changes": {
+      "priceChanged": "Price changed from {{oldPrice}} to {{newPrice}}.",
+      "stockAdjusted": "Stock updated: quantity adjusted from {{oldQty}} to {{newQty}}.",
+      "maxOrderAdjusted": "Adjusted to maximum allowed per order ({{newQty}}).",
+      "outOfStock": "This tire is now out of stock.",
+      "unavailable": "This tire is no longer available in the catalog."
+    }
+  },
+  "checkout": {
+    "title": "Checkout",
+    "subtitle": "Guest checkout — pay securely with Mercado Pago and pick up at our CABA store.",
+    "customerTitle": "Your details",
+    "pickupTitle": "In-store pickup",
+    "summaryTitle": "Order summary",
+    "openInMaps": "Open location in Google Maps",
+    "pickupDeadlineNotice": "Pickup deadline: 7 calendar days from the Ready for pickup email. No shipping.",
+    "electronicOnlyNote": "Accepted methods: cards, Mercado Pago balance and credit (no cash tickets or ATM).",
+    "acceptTermsPrefix": "I accept the",
+    "acceptPrivacyPrefix": "I accept the",
+    "payWithMp": "Pay with Mercado Pago",
+    "redirecting": "Creating Mercado Pago payment...",
+    "conflictTitle": "Changes detected in your cart",
+    "conflictSubtitle": "Prices or available stock changed before checkout. Your cart was refreshed without losing your items.",
+    "fields": {
+      "firstName": "First name",
+      "lastName": "Last name",
+      "email": "Email address",
+      "phone": "Phone",
+      "dni": "National ID (DNI, digits only)"
+    },
+    "validation": {
+      "minChars": "Enter at least 2 characters.",
+      "invalidEmail": "Enter a valid email address.",
+      "invalidPhone": "Enter a valid phone number.",
+      "invalidDni": "Enter a valid DNI (6 to 12 digits).",
+      "acceptTerms": "You must accept the Terms & Conditions.",
+      "acceptPrivacy": "You must accept the Privacy Policy."
+    }
+  },
+  "orderStatus": {
+    "title": "Order",
+    "subtitle": "Live status of your Mi Caucho order.",
+    "notFoundTitle": "Order not found",
+    "notFoundDesc": "Please verify that the full link (order code and token) is correct.",
+    "confirmingTitle": "We are confirming your payment...",
+    "confirmingDesc": "This page refreshes automatically every 5 seconds until Mercado Pago confirms the payment.",
+    "rejectedTitle": "Payment was rejected",
+    "rejectedDesc": "Your order is still pending within the 60-minute window. You can retry with another electronic payment method.",
+    "retryPaymentBtn": "Retry payment with Mercado Pago",
+    "pickupCodeLabel": "Pickup code",
+    "copyCode": "Copy code",
+    "copied": "Pickup code copied.",
+    "pickupCodeHint": "Show this code together with your ID (DNI) once you receive the Ready for pickup email.",
+    "timelineTitle": "Order timeline",
+    "itemsTitle": "Tire details",
+    "cancelledDesc": "This order has been cancelled.",
+    "statuses": {
+      "PENDING_PAYMENT": "Pending payment",
+      "PAID": "Paid",
+      "PREPARING": "Preparing order",
+      "READY_FOR_PICKUP": "Ready for pickup",
+      "DELIVERED": "Delivered",
+      "CANCELLED": "Cancelled"
+    }
+  },
+  "footer": {
+    "navTitle": "Navigation",
+    "contactTitle": "Contact & pickup",
+    "whatsapp": "WhatsApp",
+    "withdrawalButton": "Right of Withdrawal",
+    "terms": "Terms & Conditions",
+    "privacy": "Privacy Policy",
+    "cookies": "Cookie Policy",
+    "consumerDefense": "Consumer Protection",
+    "rights": "All rights reserved."
+  },
+  "admin": {
+    "panelTitle": "Administration",
+    "openMenu": "Open admin menu",
+    "logout": "Sign out",
+    "loggedOut": "Signed out successfully",
+    "nav": {
+      "dashboard": "Dashboard",
+      "orders": "Orders",
+      "withdrawals": "Withdrawals",
+      "products": "Tires",
+      "inventory": "Inventory",
+      "settings": "Store settings"
+    },
+    "login": {
+      "title": "Admin sign in",
+      "subtitle": "Sign in with your Mi Caucho operator account.",
+      "email": "Email address",
+      "password": "Password",
+      "submit": "Sign in",
+      "submitting": "Signing in...",
+      "invalidEmail": "Enter a valid email address.",
+      "requiredPassword": "Enter your password.",
+      "locked": "Account temporarily locked after failed attempts. Try again in 15 minutes.",
+      "invalidCredentials": "Invalid email or password.",
+      "rateLimited": "Too many attempts. Please wait a few minutes."
+    },
+    "dashboard": {
+      "title": "Operations dashboard",
+      "subtitle": "Live indicators directly from MySQL.",
+      "activeProducts": "Active tires",
+      "outOfStock": "Out of stock",
+      "lowStock": "Low stock",
+      "pendingOrders": "Pending orders",
+      "paidOrders": "Active paid orders",
+      "needsAttention": "Needs attention",
+      "expiredPickups": "Expired pickups (+7 days)",
+      "salesToday": "Today's sales",
+      "salesMonth": "Monthly sales"
+    },
+    "products": {
+      "title": "Tire catalog",
+      "newProduct": "New tire",
+      "editProduct": "Edit tire",
+      "searchPlaceholder": "Search by SKU, brand, model or size...",
+      "filterAll": "All",
+      "filterActive": "Active only",
+      "filterInactive": "Inactive only",
+      "empty": "No tires match these filters.",
+      "columns": {
+        "product": "Tire",
+        "sku": "SKU",
+        "size": "Size",
+        "price": "Price ARS",
+        "stock": "Stock",
+        "status": "Status"
+      },
+      "form": {
+        "sku": "SKU",
+        "slug": "URL slug",
+        "brand": "Brand",
+        "model": "Model",
+        "width": "Width (mm)",
+        "profile": "Profile (%)",
+        "rimDiameter": "Rim diameter (in)",
+        "loadIndex": "Load index",
+        "speedIndex": "Speed index",
+        "construction": "Construction",
+        "application": "Application",
+        "price": "Final price ARS (VAT incl.)",
+        "initialStock": "Initial stock",
+        "minStock": "Minimum stock",
+        "isFeatured": "Featured on Home",
+        "descriptionEs": "Description (Spanish)",
+        "descriptionEn": "Description (English)",
+        "compatibleVehiclesEs": "Compatible vehicles ES (optional)",
+        "compatibleVehiclesEn": "Compatible vehicles EN (optional)",
+        "created": "Tire created successfully.",
+        "updated": "Tire updated successfully.",
+        "requiredField": "This field is required.",
+        "invalidPrice": "Price must be greater than 0."
+      },
+      "statusModal": {
+        "deactivateTitle": "Deactivate tire",
+        "deactivateMessage": "The tire will be hidden from the storefront without deleting it or affecting past orders.",
+        "activateTitle": "Activate tire",
+        "activateMessage": "The tire will become visible again in the public storefront.",
+        "deactivateBtn": "Deactivate",
+        "activateBtn": "Activate",
+        "updated": "Tire status updated."
+      },
+      "images": {
+        "title": "Tire photos (WebP)",
+        "hint": "JPG, PNG or WebP up to 5 MB. Automatically converted to WebP.",
+        "uploadBtn": "Upload photo",
+        "uploading": "Uploading...",
+        "uploaded": "Photo uploaded and converted to WebP.",
+        "deleted": "Photo deleted.",
+        "deleteConfirmTitle": "Delete photo",
+        "deleteConfirmMessage": "Are you sure you want to permanently delete this photo?",
+        "empty": "No photos uploaded for this tire yet."
+      }
+    },
+    "inventory": {
+      "title": "Inventory control",
+      "searchPlaceholder": "Search by SKU, brand or model...",
+      "onlyLowStock": "Low stock only",
+      "onlyOutOfStock": "Out of stock only",
+      "columns": {
+        "product": "Tire",
+        "sku": "SKU",
+        "stock": "Current stock",
+        "minStock": "Min stock",
+        "status": "Status"
+      },
+      "badges": {
+        "inStock": "In stock",
+        "lowStock": "Low stock",
+        "outOfStock": "Out of stock"
+      },
+      "moveBtn": "Record movement",
+      "historyBtn": "History",
+      "minStockBtn": "Min",
+      "movementModal": {
+        "title": "Stock movement",
+        "type": "Movement type",
+        "typeIn": "Inbound (IN)",
+        "typeOut": "Outbound (OUT)",
+        "typeAdjust": "Signed adjustment (ADJUST)",
+        "quantity": "Quantity",
+        "adjustHint": "For adjustments you may enter positive or negative integers (e.g. -2 or +3).",
+        "reason": "Reason (required)",
+        "reasonPlaceholder": "e.g. Supplier delivery #1234",
+        "saved": "Movement recorded and stock updated."
+      },
+      "minStockModal": {
+        "title": "Update minimum stock",
+        "label": "New low-stock threshold",
+        "saved": "Minimum stock updated."
+      },
+      "historyModal": {
+        "title": "Movement history",
+        "empty": "No movements recorded for this tire yet.",
+        "date": "Date",
+        "type": "Type",
+        "quantity": "Quantity",
+        "reason": "Reason",
+        "actor": "Operator"
+      }
+    },
+    "settings": {
+      "title": "Store settings",
+      "subtitle": "Shown in the footer, checkout and pickup notifications.",
+      "tradeName": "Trade name",
+      "legalName": "Legal name",
+      "cuit": "Tax ID (CUIT)",
+      "address": "Pickup address",
+      "mapsUrl": "Google Maps URL",
+      "pickupHoursEs": "Pickup hours (Spanish)",
+      "pickupHoursEn": "Pickup hours (English)",
+      "phone": "Phone",
+      "whatsapp": "WhatsApp (digits with country code)",
+      "contactEmail": "Contact email",
+      "instagramUrl": "Instagram URL",
+      "facebookUrl": "Facebook URL",
+      "maxUnitsPerOrder": "Max units per product & order (RN-02)",
+      "demoMode": "Show demo site banner",
+      "saved": "Store settings saved."
+    },
+    "orders": {
+      "title": "Orders & pickup management",
+      "subtitle": "Manage payments, preparation, customer notices and in-store pickup with code and ID.",
+      "searchPlaceholder": "Search by order code, customer, email, ID or pickup code...",
+      "allStatuses": "All statuses",
+      "onlyNeedsAttention": "Needs attention",
+      "onlyExpiredPickup": "Expired pickups (+7 days)",
+      "empty": "No orders match these filters.",
+      "columns": {
+        "order": "Order",
+        "customer": "Customer",
+        "total": "Total",
+        "status": "Status",
+        "payment": "Payment",
+        "date": "Date"
+      },
+      "badges": {
+        "needsAttention": "Needs attention",
+        "expiredPickup": "Expired pickup"
+      },
+      "viewDetail": "Manage",
+      "detailTitle": "Order {{code}}",
+      "customerSection": "Customer details",
+      "itemsSection": "Ordered tires",
+      "paymentsSection": "Recorded payments (Mercado Pago)",
+      "historySection": "Status history",
+      "noPayments": "No recorded payments for this order yet.",
+      "pickupCodeLabel": "Pickup code",
+      "readyAtLabel": "Ready since",
+      "deadlineLabel": "Pickup deadline (7 days)",
+      "deliveredAtLabel": "Delivered on",
+      "actions": {
+        "verifyPayment": "Verify payment in MP",
+        "verifyingPayment": "Checking MP...",
+        "startPreparing": "Move to Preparing",
+        "markReady": "Mark Ready for pickup",
+        "deliver": "Record delivery",
+        "refund": "Refund & cancel",
+        "cancelUnpaid": "Cancel unpaid order"
+      },
+      "deliverModal": {
+        "title": "Record in-store pickup",
+        "subtitle": "Validate the customer's pickup code and verify their physical ID (DNI).",
+        "pickupCode": "Pickup code (8 characters)",
+        "pickupCodePlaceholder": "e.g. A7K9M2P4",
+        "dniVerified": "I visually verified the ID matches {{dni}} ({{name}})",
+        "notes": "Notes (optional)",
+        "notesPlaceholder": "e.g. Picked up by buyer",
+        "confirmBtn": "Confirm delivery",
+        "success": "Delivery recorded. Order is now Delivered."
+      },
+      "refundModal": {
+        "title": "Full refund & cancellation",
+        "warning": "Irreversible action: a full Mercado Pago refund will be issued, the order will be cancelled, and stock will be automatically restored (RETURN movement).",
+        "reason": "Refund reason (required)",
+        "reasonPlaceholder": "e.g. Customer request / Withdrawal button",
+        "confirmBtn": "Issue full refund",
+        "success": "Refund issued, order cancelled and stock restored."
+      },
+      "cancelUnpaidModal": {
+        "title": "Cancel unpaid order",
+        "message": "Cancel order {{code}}? Because it was not paid, stock will not be modified.",
+        "confirmBtn": "Cancel order"
+      },
+      "toasts": {
+        "statusUpdated": "Order status updated.",
+        "readyEmailHint": "Order marked Ready for pickup and customer notified.",
+        "paymentVerified": "Mercado Pago check completed ({{count}} payment(s) checked)."
+      }
+    },
+    "withdrawals": {
+      "title": "Withdrawal requests",
+      "subtitle": "Customer requests submitted via the Withdrawal Button (Law 24.240 / Res. 424/2020).",
+      "allStatuses": "All statuses",
+      "empty": "No withdrawal requests to show.",
+      "columns": {
+        "order": "Order",
+        "customer": "Customer",
+        "reason": "Reason",
+        "status": "Status",
+        "date": "Date"
+      },
+      "statuses": {
+        "PENDING": "Pending",
+        "APPROVED": "Approved",
+        "COMPLETED": "Completed",
+        "REJECTED": "Rejected"
+      },
+      "resolveBtn": "Resolve",
+      "modalTitle": "Request #{{id}} — Order {{code}}",
+      "notesLabel": "Resolution notes",
+      "notesPlaceholder": "e.g. Refund issued via Mercado Pago and customer notified.",
+      "saved": "Withdrawal request updated."
+    }
+  },
+  "cookiesBanner": {
+    "ariaLabel": "Technical cookies notice",
+    "message": "We only use technical browser storage (cart, theme and language) and admin session cookies, with no advertising trackers.",
+    "learnMore": "Read Cookie Policy",
+    "accept": "Got it"
+  },
+  "legal": {
+    "terms": {
+      "title": "Terms & Conditions",
+      "subtitle": "General conditions for purchases, electronic payments and in-store pickup in CABA."
+    },
+    "privacy": {
+      "title": "Privacy Policy",
+      "subtitle": "Personal data processing under Argentine Personal Data Protection Law No. 25.326."
+    },
+    "cookies": {
+      "title": "Cookie Policy",
+      "subtitle": "Details about the technical storage used by this website."
+    }
+  },
+  "withdrawal": {
+    "title": "Withdrawal Button",
+    "subtitle": "Request cancellation or return of your purchase with no account required.",
+    "legalNote": "Under Argentine Law No. 24.240 (Art. 34) and Res. 424/2020, you may exercise this right within 10 calendar days from purchase or delivery.",
+    "orderCodeLabel": "Order code",
+    "emailLabel": "Purchase email address",
+    "reasonLabel": "Reason (optional)",
+    "reasonPlaceholder": "Optionally share a brief reason...",
+    "submit": "Submit withdrawal request",
+    "submitting": "Submitting...",
+    "successTitle": "Request submitted",
+    "successMessage": "We recorded receipt #{{id}} for order {{orderCode}}.",
+    "successEmailHint": "We emailed your confirmation receipt and will contact you within 24 hours.",
+    "validation": {
+      "orderCode": "Enter a valid order code (e.g. MC-XXXXXXXX).",
+      "email": "Enter a valid email address."
+    }
+  },
+  "notFound": {
+    "title": "Page not found",
+    "description": "The page you are looking for does not exist in Mi Caucho. Search for a tire by size or brand:",
+    "searchPlaceholder": "e.g. 205/55 R16 or Bridgestone",
+    "backHome": "Back to home"
+  }
+}

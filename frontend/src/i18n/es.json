@@ -1,0 +1,541 @@
+{
+  "brand": {
+    "name": "Mi Caucho",
+    "tagline": "Cauchos para tu auto en CABA — Pago online y retiro en el local"
+  },
+  "demoBanner": "Sitio de demostración — los pagos se procesan en entorno de prueba",
+  "nav": {
+    "home": "Inicio",
+    "products": "Cauchos",
+    "admin": "Panel admin",
+    "toggleMenu": "Abrir o cerrar menú de navegación",
+    "toggleThemeLight": "Cambiar a tema claro",
+    "toggleThemeDark": "Cambiar a tema oscuro",
+    "language": "Idioma",
+    "cart": "Carrito"
+  },
+  "common": {
+    "save": "Guardar",
+    "saving": "Guardando...",
+    "cancel": "Cancelar",
+    "confirm": "Confirmar",
+    "edit": "Editar",
+    "delete": "Eliminar",
+    "close": "Cerrar",
+    "search": "Buscar",
+    "loading": "Cargando...",
+    "retry": "Reintentar",
+    "previous": "Anterior",
+    "next": "Siguiente",
+    "actions": "Acciones",
+    "active": "Activo",
+    "inactive": "Inactivo",
+    "yes": "Sí",
+    "no": "No",
+    "backToStore": "Volver a la tienda",
+    "errorTitle": "Ocurrió un problema",
+    "errorGeneric": "No pudimos cargar los datos. Probá nuevamente en unos segundos."
+  },
+  "availability": {
+    "IN_STOCK": "En stock",
+    "LOW_STOCK": "Últimas unidades",
+    "OUT_OF_STOCK": "Sin stock"
+  },
+  "home": {
+    "seoTitle": "Mi Caucho — Cauchos para tu auto en CABA",
+    "seoDescription": "Comprá cauchos Bridgestone y Firestone en CABA con stock real, pago seguro con Mercado Pago y retiro en el local.",
+    "heroTitle": "Cauchos para tu auto, con stock real y retiro en CABA",
+    "heroSubtitle": "Encontrá la medida exacta, pagá online con Mercado Pago y retirá en nuestro local en hasta 7 días corridos.",
+    "ctaProducts": "Ver cauchos",
+    "quickSearchTitle": "Buscador rápido por medida",
+    "quickSearchWidth": "Ancho",
+    "quickSearchProfile": "Perfil",
+    "quickSearchRim": "Diámetro",
+    "quickSearchAny": "Todos",
+    "quickSearchBtn": "Buscar medida",
+    "benefits": {
+      "mpTitle": "Pago seguro con Mercado Pago",
+      "mpDesc": "Pagá con tarjeta, dinero en cuenta o crédito de Mercado Pago en ARS con IVA incluido.",
+      "pickupTitle": "Retiro presencial en CABA",
+      "pickupDesc": "Retirá con tu código y DNI dentro de los 7 días corridos desde el aviso de disponibilidad.",
+      "stockTitle": "Stock real verificado",
+      "stockDesc": "Precios y disponibilidad actualizados directo desde nuestro inventario sin sobreventa."
+    },
+    "featuredTitle": "Cauchos destacados",
+    "viewAll": "Ver todo el catálogo",
+    "withdrawalTitle": "Derecho de arrepentimiento (Ley 24.240)",
+    "withdrawalDesc": "Tenés 10 días corridos desde la compra o entrega para solicitar la revocación sin cargo y sin registrarte."
+  },
+  "catalog": {
+    "seoTitle": "Catálogo de cauchos — Mi Caucho",
+    "seoDescription": "Filtrá cauchos por marca, modelo y medida. Stock real y precios finales en ARS con IVA incluido.",
+    "title": "Catálogo de cauchos",
+    "searchPlaceholder": "Ej. 205/55 R16, 205 55 16, Bridgestone, cubiertas...",
+    "searchBtn": "Buscar",
+    "filtersBtn": "Filtros",
+    "filtersTitle": "Filtrar cauchos",
+    "brand": "Marca",
+    "model": "Modelo",
+    "width": "Ancho (mm)",
+    "profile": "Perfil (%)",
+    "rim": "Diámetro (rodado)",
+    "all": "Todos",
+    "inStockOnly": "Solo disponibles",
+    "sortLabel": "Ordenar por",
+    "sortNewest": "Destacados",
+    "sortPriceAsc": "Menor precio",
+    "sortPriceDesc": "Mayor precio",
+    "clearFilters": "Limpiar filtros",
+    "viewResults": "Ver {{count}} resultados",
+    "resultsCount": "{{count}} cauchos encontrados",
+    "resultsCountSingle": "1 caucho encontrado",
+    "emptyTitle": "No encontramos cauchos con esos filtros",
+    "emptySubtitle": "Probá cambiando la medida o limpiando los filtros activos.",
+    "viewMore": "Ver más"
+  },
+  "productDetail": {
+    "breadcrumbHome": "Inicio",
+    "breadcrumbCatalog": "Cauchos",
+    "sku": "SKU",
+    "vatIncluded": "Precio final con IVA incluido",
+    "quantity": "Cantidad",
+    "addToCart": "Agregar al carrito",
+    "addedPreview": "El carrito completo se activa en la etapa E7 (próxima etapa).",
+    "outOfStockCta": "Sin stock disponible",
+    "whatsappCta": "Consultá por WhatsApp",
+    "whatsappMessage": "Hola, consulto por el caucho {{model}} {{size}}",
+    "callCta": "Llamanos",
+    "pickupHoursLabel": "Horarios de atención y retiro",
+    "specsTitle": "Especificaciones técnicas",
+    "specs": {
+      "width": "Ancho",
+      "profile": "Perfil",
+      "rimDiameter": "Diámetro / Rodado",
+      "loadIndex": "Índice de carga",
+      "speedIndex": "Índice de velocidad",
+      "construction": "Construcción",
+      "constructionRadial": "Radial (R)",
+      "application": "Aplicación"
+    },
+    "meaningTitle": "¿Qué significa la medida?",
+    "meaning": {
+      "width": "Ancho de la banda de rodamiento",
+      "widthValue": "{{value}} mm",
+      "profile": "Altura del flanco (perfil)",
+      "profileValue": "{{value}} % del ancho",
+      "constructionRim": "Construcción y rodado",
+      "constructionRimValue": "Radial (R) para llanta de {{value}} pulgadas",
+      "loadIndex": "Carga máxima por caucho (índice {{code}})",
+      "loadIndexValue": "Hasta {{kg}} kg",
+      "speedIndex": "Velocidad máxima de diseño (índice {{code}})",
+      "speedIndexValue": "Hasta {{kmh}} km/h"
+    },
+    "descriptionTitle": "Descripción",
+    "compatibleTitle": "Vehículos compatibles (guía orientativa)",
+    "compatibleDisclaimer": "Verificá la medida en el lateral de tu caucho o en el manual del vehículo."
+  },
+  "cart": {
+    "title": "Tu carrito",
+    "empty": "Tu carrito está vacío.",
+    "addedToast": "{{name}} se agregó al carrito.",
+    "revalidating": "Verificando precios y stock vigentes...",
+    "revalidateBtn": "Actualizar disponibilidad",
+    "changesBanner": "Algunos productos cambiaron de precio o stock desde que los agregaste. Revisá los avisos en amarillo.",
+    "itemRemoved": "Producto quitado del carrito.",
+    "undo": "Deshacer",
+    "remove": "Quitar del carrito",
+    "unavailableItem": "Producto no disponible",
+    "summaryTitle": "Resumen",
+    "subtotalLabel": "Subtotal ({{count}})",
+    "pickupLabel": "Retiro en el local (CABA)",
+    "pickupFree": "Sin costo",
+    "totalLabel": "Total (IVA incluido)",
+    "pickupNote": "Retiro presencial en CABA dentro de los 7 días corridos. Sin envíos.",
+    "goToCheckout": "Ir al checkout",
+    "removeUnavailableFirst": "Quitá los ítems sin stock para continuar",
+    "viewFullCart": "Ver carrito",
+    "continueShopping": "Seguir comprando",
+    "changes": {
+      "priceChanged": "El precio cambió de {{oldPrice}} a {{newPrice}}.",
+      "stockAdjusted": "Stock actualizado: ajustamos tu cantidad de {{oldQty}} a {{newQty}}.",
+      "maxOrderAdjusted": "Ajustado al máximo permitido por pedido ({{newQty}}).",
+      "outOfStock": "Este caucho se quedó sin stock.",
+      "unavailable": "Este caucho ya no está disponible en el catálogo."
+    }
+  },
+  "checkout": {
+    "title": "Finalizar compra",
+    "subtitle": "Comprá sin registrarte. Pago seguro con Mercado Pago y retiro presencial en CABA.",
+    "customerTitle": "Tus datos",
+    "pickupTitle": "Retiro presencial en el local",
+    "summaryTitle": "Resumen del pedido",
+    "openInMaps": "Ver ubicación en Google Maps",
+    "pickupDeadlineNotice": "Plazo de retiro: 7 días corridos desde que te avisamos por email que el pedido está Disponible para retirar. Sin envíos.",
+    "electronicOnlyNote": "Medios aceptados: tarjetas, dinero en cuenta y crédito de Mercado Pago (sin efectivo ni cupones).",
+    "acceptTermsPrefix": "Acepto los",
+    "acceptPrivacyPrefix": "Acepto la",
+    "payWithMp": "Pagar con Mercado Pago",
+    "redirecting": "Generando pago en Mercado Pago...",
+    "conflictTitle": "Detectamos cambios en tu carrito",
+    "conflictSubtitle": "El precio o el stock disponible cambió antes de confirmar. Actualizamos tu carrito sin borrar tus productos.",
+    "fields": {
+      "firstName": "Nombre",
+      "lastName": "Apellido",
+      "email": "Correo electrónico",
+      "phone": "Teléfono",
+      "dni": "DNI (solo números)"
+    },
+    "validation": {
+      "minChars": "Ingresá al menos 2 caracteres.",
+      "invalidEmail": "Ingresá un correo electrónico válido.",
+      "invalidPhone": "Ingresá un teléfono válido.",
+      "invalidDni": "Ingresá un DNI válido (6 a 12 dígitos sin puntos).",
+      "acceptTerms": "Debés aceptar los Términos y Condiciones.",
+      "acceptPrivacy": "Debés aceptar la Política de Privacidad."
+    }
+  },
+  "orderStatus": {
+    "title": "Pedido",
+    "subtitle": "Seguimiento en tiempo real de tu compra en Mi Caucho.",
+    "notFoundTitle": "No encontramos ese pedido",
+    "notFoundDesc": "Verificá que el enlace completo (código y token) sea correcto.",
+    "confirmingTitle": "Estamos confirmando tu pago...",
+    "confirmingDesc": "Esta página se actualiza automáticamente cada 5 segundos cuando Mercado Pago acredita el pago.",
+    "rejectedTitle": "El pago fue rechazado",
+    "rejectedDesc": "Tu pedido sigue pendiente de pago dentro del plazo de 60 minutos. Podés reintentar con otro medio electrónico.",
+    "retryPaymentBtn": "Reintentar pago con Mercado Pago",
+    "pickupCodeLabel": "Código de retiro",
+    "copyCode": "Copiar código",
+    "copied": "Código de retiro copiado.",
+    "pickupCodeHint": "Presentá este código junto con tu DNI cuando recibas el email de Disponible para retirar.",
+    "timelineTitle": "Estado del pedido",
+    "itemsTitle": "Detalle de cauchos",
+    "cancelledDesc": "Este pedido fue cancelado.",
+    "statuses": {
+      "PENDING_PAYMENT": "Pendiente de pago",
+      "PAID": "Pagado",
+      "PREPARING": "Preparando pedido",
+      "READY_FOR_PICKUP": "Disponible para retirar",
+      "DELIVERED": "Entregado",
+      "CANCELLED": "Cancelado"
+    }
+  },
+  "footer": {
+    "navTitle": "Navegación",
+    "contactTitle": "Contacto y retiro",
+    "whatsapp": "WhatsApp",
+    "withdrawalButton": "Botón de Arrepentimiento",
+    "terms": "Términos y Condiciones",
+    "privacy": "Política de Privacidad",
+    "cookies": "Política de Cookies",
+    "consumerDefense": "Defensa del Consumidor",
+    "rights": "Todos los derechos reservados."
+  },
+  "admin": {
+    "panelTitle": "Administración",
+    "openMenu": "Abrir menú administrativo",
+    "logout": "Cerrar sesión",
+    "loggedOut": "Sesión cerrada correctamente",
+    "nav": {
+      "dashboard": "Resumen",
+      "orders": "Pedidos",
+      "withdrawals": "Arrepentimientos",
+      "products": "Cauchos",
+      "inventory": "Inventario",
+      "settings": "Comercio"
+    },
+    "login": {
+      "title": "Ingreso administrativo",
+      "subtitle": "Usá tu cuenta de operador de Mi Caucho.",
+      "email": "Correo electrónico",
+      "password": "Contraseña",
+      "submit": "Ingresar",
+      "submitting": "Ingresando...",
+      "invalidEmail": "Ingresá un correo válido.",
+      "requiredPassword": "Ingresá tu contraseña.",
+      "locked": "Cuenta bloqueada temporalmente por intentos fallidos. Probá en 15 minutos.",
+      "invalidCredentials": "Correo o contraseña incorrectos.",
+      "rateLimited": "Demasiados intentos. Esperá unos minutos antes de reintentar."
+    },
+    "dashboard": {
+      "title": "Panel operativo",
+      "subtitle": "Indicadores en tiempo real desde MySQL.",
+      "activeProducts": "Cauchos activos",
+      "outOfStock": "Sin stock",
+      "lowStock": "Stock bajo",
+      "pendingOrders": "Pedidos pendientes",
+      "paidOrders": "Pedidos pagados activos",
+      "needsAttention": "Requieren atención",
+      "expiredPickups": "Retiros vencidos (+7 días)",
+      "salesToday": "Ventas de hoy",
+      "salesMonth": "Ventas del mes"
+    },
+    "products": {
+      "title": "Catálogo de cauchos",
+      "newProduct": "Nuevo caucho",
+      "editProduct": "Editar caucho",
+      "searchPlaceholder": "Buscar por SKU, marca, modelo o medida...",
+      "filterAll": "Todos",
+      "filterActive": "Solo activos",
+      "filterInactive": "Solo inactivos",
+      "empty": "No se encontraron cauchos con esos filtros.",
+      "columns": {
+        "product": "Caucho",
+        "sku": "SKU",
+        "size": "Medida",
+        "price": "Precio ARS",
+        "stock": "Stock",
+        "status": "Estado"
+      },
+      "form": {
+        "sku": "SKU",
+        "slug": "Slug URL",
+        "brand": "Marca",
+        "model": "Modelo",
+        "width": "Ancho (mm)",
+        "profile": "Perfil (%)",
+        "rimDiameter": "Rodado (pulg.)",
+        "loadIndex": "Índice de carga",
+        "speedIndex": "Índice de velocidad",
+        "construction": "Construcción",
+        "application": "Aplicación",
+        "price": "Precio final ARS (IVA inc.)",
+        "initialStock": "Stock inicial",
+        "minStock": "Stock mínimo",
+        "isFeatured": "Destacado en la Home",
+        "descriptionEs": "Descripción (Español)",
+        "descriptionEn": "Descripción (Inglés)",
+        "compatibleVehiclesEs": "Vehículos compatibles ES (opcional)",
+        "compatibleVehiclesEn": "Vehículos compatibles EN (opcional)",
+        "created": "Caucho creado correctamente.",
+        "updated": "Caucho actualizado correctamente.",
+        "requiredField": "Este campo es obligatorio.",
+        "invalidPrice": "El precio debe ser mayor a 0."
+      },
+      "statusModal": {
+        "deactivateTitle": "Desactivar caucho",
+        "deactivateMessage": "El caucho dejará de mostrarse en la tienda, pero no se borrará ni afectará pedidos históricos.",
+        "activateTitle": "Activar caucho",
+        "activateMessage": "El caucho volverá a ser visible en la tienda pública.",
+        "deactivateBtn": "Desactivar",
+        "activateBtn": "Activar",
+        "updated": "Estado del caucho actualizado."
+      },
+      "images": {
+        "title": "Fotos del caucho (WebP)",
+        "hint": "Formatos JPG, PNG o WebP hasta 5 MB. Se convierten automáticamente a WebP.",
+        "uploadBtn": "Subir foto",
+        "uploading": "Subiendo...",
+        "uploaded": "Foto subida y convertida a WebP.",
+        "deleted": "Foto eliminada.",
+        "deleteConfirmTitle": "Eliminar foto",
+        "deleteConfirmMessage": "¿Seguro que querés eliminar esta foto de forma permanente?",
+        "empty": "Todavía no hay fotos cargadas para este caucho."
+      }
+    },
+    "inventory": {
+      "title": "Control de inventario",
+      "searchPlaceholder": "Buscar por SKU, marca o modelo...",
+      "onlyLowStock": "Solo stock bajo",
+      "onlyOutOfStock": "Solo sin stock",
+      "columns": {
+        "product": "Caucho",
+        "sku": "SKU",
+        "stock": "Stock actual",
+        "minStock": "Stock mínimo",
+        "status": "Estado"
+      },
+      "badges": {
+        "inStock": "En stock",
+        "lowStock": "Últimas unidades",
+        "outOfStock": "Sin stock"
+      },
+      "moveBtn": "Registrar movimiento",
+      "historyBtn": "Historial",
+      "minStockBtn": "Mínimo",
+      "movementModal": {
+        "title": "Movimiento de stock",
+        "type": "Tipo de movimiento",
+        "typeIn": "Entrada (IN)",
+        "typeOut": "Salida (OUT)",
+        "typeAdjust": "Ajuste con signo (ADJUST)",
+        "quantity": "Cantidad",
+        "adjustHint": "Para ajuste podés usar números positivos o negativos (ej. -2 o +3).",
+        "reason": "Motivo (obligatorio)",
+        "reasonPlaceholder": "Ej. Ingreso remito proveedor #1234",
+        "saved": "Movimiento registrado y stock actualizado."
+      },
+      "minStockModal": {
+        "title": "Actualizar stock mínimo",
+        "label": "Nuevo stock mínimo de aviso",
+        "saved": "Stock mínimo actualizado."
+      },
+      "historyModal": {
+        "title": "Historial de movimientos",
+        "empty": "Todavía no hay movimientos registrados para este caucho.",
+        "date": "Fecha",
+        "type": "Tipo",
+        "quantity": "Cantidad",
+        "reason": "Motivo",
+        "actor": "Operador"
+      }
+    },
+    "settings": {
+      "title": "Configuración del comercio",
+      "subtitle": "Estos datos se muestran en el footer, el checkout y los avisos de retiro.",
+      "tradeName": "Nombre comercial",
+      "legalName": "Razón social",
+      "cuit": "CUIT",
+      "address": "Dirección de retiro",
+      "mapsUrl": "Enlace a Google Maps",
+      "pickupHoursEs": "Horarios de retiro (Español)",
+      "pickupHoursEn": "Horarios de retiro (Inglés)",
+      "phone": "Teléfono",
+      "whatsapp": "WhatsApp (solo dígitos con código de país)",
+      "contactEmail": "Email de contacto",
+      "instagramUrl": "URL de Instagram",
+      "facebookUrl": "URL de Facebook",
+      "maxUnitsPerOrder": "Máximo de unidades por producto y pedido (RN-02)",
+      "demoMode": "Mostrar aviso de sitio de demostración",
+      "saved": "Configuración del comercio guardada."
+    },
+    "orders": {
+      "title": "Gestión de pedidos y retiro",
+      "subtitle": "Controlá pagos, preparación, avisos y entrega presencial con código y DNI.",
+      "searchPlaceholder": "Buscar por código, cliente, email, DNI o retiro...",
+      "allStatuses": "Todos los estados",
+      "onlyNeedsAttention": "Requieren atención",
+      "onlyExpiredPickup": "Retiros vencidos (+7 días)",
+      "empty": "No se encontraron pedidos con los filtros seleccionados.",
+      "columns": {
+        "order": "Pedido",
+        "customer": "Cliente",
+        "total": "Total",
+        "status": "Estado",
+        "payment": "Pago",
+        "date": "Fecha"
+      },
+      "badges": {
+        "needsAttention": "Requiere atención",
+        "expiredPickup": "Retiro vencido"
+      },
+      "viewDetail": "Gestionar",
+      "detailTitle": "Pedido {{code}}",
+      "customerSection": "Datos del cliente",
+      "itemsSection": "Cauchos del pedido",
+      "paymentsSection": "Pagos registrados (Mercado Pago)",
+      "historySection": "Historial de estados",
+      "noPayments": "Todavía no hay pagos acreditados o registrados para este pedido.",
+      "pickupCodeLabel": "Código de retiro",
+      "readyAtLabel": "Disponible desde",
+      "deadlineLabel": "Plazo límite (7 días)",
+      "deliveredAtLabel": "Entregado el",
+      "actions": {
+        "verifyPayment": "Verificar pago en MP",
+        "verifyingPayment": "Consultando MP...",
+        "startPreparing": "Pasar a En preparación",
+        "markReady": "Marcar Disponible para retirar",
+        "deliver": "Registrar entrega",
+        "refund": "Reembolsar y cancelar",
+        "cancelUnpaid": "Cancelar sin pago"
+      },
+      "deliverModal": {
+        "title": "Registrar entrega presencial",
+        "subtitle": "Validá el código de retiro del cliente y verificá su DNI físico.",
+        "pickupCode": "Código de retiro (8 caracteres)",
+        "pickupCodePlaceholder": "Ej. A7K9M2P4",
+        "dniVerified": "Confirmé visualmente que el DNI coincide con {{dni}} ({{name}})",
+        "notes": "Observaciones (opcional)",
+        "notesPlaceholder": "Ej. Retiró el titular sin novedades",
+        "confirmBtn": "Confirmar entrega",
+        "success": "Entrega registrada. El pedido pasó a Entregado."
+      },
+      "refundModal": {
+        "title": "Reembolso total y cancelación",
+        "warning": "Acción irreversible: se solicitará el reembolso total en Mercado Pago, se cancelará el pedido y el stock volverá automáticamente al inventario (movimiento RETURN).",
+        "reason": "Motivo del reembolso (obligatorio)",
+        "reasonPlaceholder": "Ej. Solicitud del cliente / Botón de Arrepentimiento",
+        "confirmBtn": "Emitir reembolso total",
+        "success": "Reembolso procesado, pedido cancelado y stock restituido."
+      },
+      "cancelUnpaidModal": {
+        "title": "Cancelar pedido pendiente de pago",
+        "message": "¿Confirmás cancelar el pedido {{code}}? Al no estar pagado, no se modifica el stock.",
+        "confirmBtn": "Cancelar pedido"
+      },
+      "toasts": {
+        "statusUpdated": "Estado del pedido actualizado.",
+        "readyEmailHint": "Pedido marcado Disponible para retirar y aviso enviado al cliente.",
+        "paymentVerified": "Verificación contra Mercado Pago completada ({{count}} pago/s consultado/s)."
+      }
+    },
+    "withdrawals": {
+      "title": "Bandeja de arrepentimientos",
+      "subtitle": "Solicitudes enviadas desde el Botón de Arrepentimiento (Ley 24.240 / Res. 424/2020).",
+      "allStatuses": "Todos los estados",
+      "empty": "No hay solicitudes de arrepentimiento para mostrar.",
+      "columns": {
+        "order": "Pedido",
+        "customer": "Cliente",
+        "reason": "Motivo",
+        "status": "Estado",
+        "date": "Fecha"
+      },
+      "statuses": {
+        "PENDING": "Pendiente",
+        "APPROVED": "Aprobada",
+        "COMPLETED": "Completada",
+        "REJECTED": "Rechazada"
+      },
+      "resolveBtn": "Resolver",
+      "modalTitle": "Solicitud #{{id}} — Pedido {{code}}",
+      "notesLabel": "Notas de resolución",
+      "notesPlaceholder": "Ej. Reembolso emitido vía Mercado Pago y notificado al cliente.",
+      "saved": "Solicitud de arrepentimiento actualizada."
+    }
+  },
+  "cookiesBanner": {
+    "ariaLabel": "Aviso sobre cookies técnicas",
+    "message": "Usamos solo almacenamiento técnico (carrito, tema e idioma) y sesión administrativa, sin cookies publicitarias.",
+    "learnMore": "Ver Política de Cookies",
+    "accept": "Entendido"
+  },
+  "legal": {
+    "terms": {
+      "title": "Términos y Condiciones",
+      "subtitle": "Condiciones generales de compra, pago electrónico y retiro presencial en CABA."
+    },
+    "privacy": {
+      "title": "Política de Privacidad",
+      "subtitle": "Tratamiento de datos personales conforme a la Ley 25.326 de la República Argentina."
+    },
+    "cookies": {
+      "title": "Política de Cookies",
+      "subtitle": "Detalle del almacenamiento técnico utilizado por el sitio."
+    }
+  },
+  "withdrawal": {
+    "title": "Botón de Arrepentimiento",
+    "subtitle": "Solicitá la cancelación o devolución de tu compra sin necesidad de registrarte.",
+    "legalNote": "Conforme al Art. 34 de la Ley 24.240 y Res. 424/2020, podés ejercer este derecho dentro de los 10 días corridos desde la compra o entrega del pedido.",
+    "orderCodeLabel": "Código de pedido",
+    "emailLabel": "Correo electrónico de la compra",
+    "reasonLabel": "Motivo (opcional)",
+    "reasonPlaceholder": "Podés contarnos brevemente el motivo si lo deseás...",
+    "submit": "Enviar solicitud de arrepentimiento",
+    "submitting": "Enviando solicitud...",
+    "successTitle": "Solicitud registrada",
+    "successMessage": "Registramos tu constancia #{{id}} para el pedido {{orderCode}}.",
+    "successEmailHint": "Te enviamos la constancia por correo y nos pondremos en contacto dentro de las 24 horas hábiles.",
+    "validation": {
+      "orderCode": "Ingresá un código de pedido válido (ej. MC-XXXXXXXX).",
+      "email": "Ingresá un correo electrónico válido."
+    }
+  },
+  "notFound": {
+    "title": "Página no encontrada",
+    "description": "La ruta que buscás no existe en Mi Caucho. Podés buscar un caucho por medida o marca:",
+    "searchPlaceholder": "Ej. 205/55 R16 o Bridgestone",
+    "backHome": "Volver al inicio"
+  }
+}

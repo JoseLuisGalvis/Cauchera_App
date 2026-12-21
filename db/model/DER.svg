@@ -1,0 +1,255 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1080" width="1600" height="1080">
+  <style>
+    .bg { fill: #f8fafc; }
+    .title { font: 700 24px 'Segoe UI', Arial, sans-serif; fill: #0f172a; }
+    .subtitle { font: 400 14px 'Segoe UI', Arial, sans-serif; fill: #475569; }
+    .box { fill: #ffffff; stroke: #1e293b; stroke-width: 1.5; rx: 8; }
+    .hdr { fill: #1e293b; rx: 6; }
+    .hdr-aux { fill: #334155; rx: 6; }
+    .tname { font: 700 13px 'Segoe UI', Arial, sans-serif; fill: #f8fafc; }
+    .col { font: 400 11.5px Consolas, monospace; fill: #0f172a; }
+    .pk { font: 700 11.5px Consolas, monospace; fill: #b45309; }
+    .fk { font: 600 11.5px Consolas, monospace; fill: #1d4ed8; }
+    .rel { stroke: #64748b; stroke-width: 1.6; fill: none; }
+  </style>
+
+  <rect width="1600" height="1080" class="bg" />
+  <text x="32" y="42" class="title">Mi Caucho — Diagrama Entidad-Relación (DER · 16 tablas · MySQL 8 InnoDB)</text>
+  <text x="32" y="64" class="subtitle">Collation utf8mb4_0900_ai_ci · Fechas UTC · FKs ON DELETE RESTRICT · CHECK(stock>=0, price>0, quantity>0)</text>
+
+  <!-- Relations -->
+  <path d="M 270 150 L 320 150" class="rel" />
+  <path d="M 590 150 L 640 150" class="rel" />
+  <path d="M 590 250 L 640 310" class="rel" />
+  <path d="M 590 360 L 640 480" class="rel" />
+  <path d="M 590 420 L 940 620" class="rel" />
+  <path d="M 1180 280 L 1230 220" class="rel" />
+  <path d="M 1180 350 L 1230 430" class="rel" />
+  <path d="M 1180 430 L 1230 630" class="rel" />
+  <path d="M 940 390 L 890 480" class="rel" />
+  <path d="M 940 500 L 1060 580" class="rel" />
+  <path d="M 270 590 L 640 590" class="rel" />
+  <path d="M 270 630 L 320 790" class="rel" />
+
+  <!-- Column 1: brands, admins, audit_logs -->
+  <g transform="translate(30, 100)">
+    <rect width="240" height="96" class="box" />
+    <rect width="240" height="28" class="hdr" />
+    <text x="12" y="19" class="tname">brands</text>
+    <text x="12" y="50" class="pk">PK id INT UNSIGNED</text>
+    <text x="12" y="70" class="col">UK name VARCHAR(100)</text>
+  </g>
+
+  <g transform="translate(30, 500)">
+    <rect width="240" height="215" class="box" />
+    <rect width="240" height="28" class="hdr" />
+    <text x="12" y="19" class="tname">admins</text>
+    <text x="12" y="48" class="pk">PK id INT UNSIGNED</text>
+    <text x="12" y="66" class="col">UK email VARCHAR(191)</text>
+    <text x="12" y="84" class="col">   password_hash VARCHAR(255)</text>
+    <text x="12" y="102" class="col">   is_active TINYINT(1)</text>
+    <text x="12" y="120" class="col">   failed_attempts TINYINT</text>
+    <text x="12" y="138" class="col">   locked_until DATETIME</text>
+    <text x="12" y="156" class="col">   last_login_at DATETIME</text>
+    <text x="12" y="174" class="col">   created_at DATETIME</text>
+    <text x="12" y="192" class="col">   updated_at DATETIME</text>
+  </g>
+
+  <g transform="translate(30, 750)">
+    <rect width="240" height="190" class="box" />
+    <rect width="240" height="28" class="hdr" />
+    <text x="12" y="19" class="tname">audit_logs</text>
+    <text x="12" y="48" class="pk">PK id BIGINT UNSIGNED</text>
+    <text x="12" y="66" class="fk">FK admin_id -> admins.id</text>
+    <text x="12" y="84" class="col">   action VARCHAR(80)</text>
+    <text x="12" y="102" class="col">   entity VARCHAR(60)</text>
+    <text x="12" y="120" class="col">   entity_id VARCHAR(64)</text>
+    <text x="12" y="138" class="col">   before_data / after_data JSON</text>
+    <text x="12" y="156" class="col">   ip VARCHAR(45)</text>
+    <text x="12" y="174" class="col">   created_at DATETIME</text>
+  </g>
+
+  <!-- Column 2: products, business_settings, sessions, schema_migrations -->
+  <g transform="translate(320, 100)">
+    <rect width="270" height="390" class="box" />
+    <rect width="270" height="28" class="hdr" />
+    <text x="12" y="19" class="tname">products</text>
+    <text x="12" y="48" class="pk">PK id INT UNSIGNED</text>
+    <text x="12" y="66" class="col">UK sku VARCHAR(64)</text>
+    <text x="12" y="84" class="col">UK slug VARCHAR(191)</text>
+    <text x="12" y="102" class="fk">FK brand_id -> brands.id</text>
+    <text x="12" y="120" class="col">   model VARCHAR(120)</text>
+    <text x="12" y="138" class="col">   width SMALLINT UNSIGNED</text>
+    <text x="12" y="156" class="col">   profile SMALLINT UNSIGNED</text>
+    <text x="12" y="174" class="col">   rim_diameter SMALLINT</text>
+    <text x="12" y="192" class="col">   load_index / speed_index</text>
+    <text x="12" y="210" class="col">   construction / application</text>
+    <text x="12" y="228" class="col">   description_es / _en TEXT</text>
+    <text x="12" y="246" class="col">   compatible_vehicles_es/_en</text>
+    <text x="12" y="264" class="col">   price DECIMAL(12,2) &gt; 0</text>
+    <text x="12" y="282" class="col">   is_active TINYINT(1)</text>
+    <text x="12" y="300" class="col">   is_featured TINYINT(1)</text>
+    <text x="12" y="318" class="col">   created_at / updated_at</text>
+    <text x="12" y="346" class="subtitle">IDX: brand, (w,p,r), active</text>
+  </g>
+
+  <g transform="translate(320, 750)">
+    <rect width="270" height="120" class="box" />
+    <rect width="270" height="28" class="hdr-aux" />
+    <text x="12" y="19" class="tname">business_settings</text>
+    <text x="12" y="48" class="pk">PK setting_key VARCHAR(80)</text>
+    <text x="12" y="66" class="col">   setting_value TEXT</text>
+    <text x="12" y="84" class="col">   is_public TINYINT(1)</text>
+    <text x="12" y="102" class="col">   updated_at DATETIME</text>
+  </g>
+
+  <g transform="translate(320, 895)">
+    <rect width="270" height="105" class="box" />
+    <rect width="270" height="28" class="hdr-aux" />
+    <text x="12" y="19" class="tname">sessions (express-mysql-session)</text>
+    <text x="12" y="48" class="pk">PK session_id VARCHAR(128)</text>
+    <text x="12" y="66" class="col">   expires INT UNSIGNED</text>
+    <text x="12" y="84" class="col">   data MEDIUMTEXT</text>
+  </g>
+
+  <!-- Column 3: product_images, inventory, inventory_movements, webhook_events, schema_migrations -->
+  <g transform="translate(640, 100)">
+    <rect width="250" height="155" class="box" />
+    <rect width="250" height="28" class="hdr" />
+    <text x="12" y="19" class="tname">product_images</text>
+    <text x="12" y="48" class="pk">PK id INT UNSIGNED</text>
+    <text x="12" y="66" class="fk">FK product_id -> products.id</text>
+    <text x="12" y="84" class="col">   path VARCHAR(255)</text>
+    <text x="12" y="102" class="col">   alt_es / alt_en VARCHAR(200)</text>
+    <text x="12" y="120" class="col">   sort_order SMALLINT</text>
+  </g>
+
+  <g transform="translate(640, 280)">
+    <rect width="250" height="125" class="box" />
+    <rect width="250" height="28" class="hdr" />
+    <text x="12" y="19" class="tname">inventory (1:1)</text>
+    <text x="12" y="48" class="pk">PK/FK product_id -> products.id</text>
+    <text x="12" y="66" class="col">   stock INT CHECK (&gt;= 0)</text>
+    <text x="12" y="84" class="col">   min_stock INT CHECK (&gt;= 0)</text>
+    <text x="12" y="102" class="col">   updated_at DATETIME</text>
+  </g>
+
+  <g transform="translate(640, 430)">
+    <rect width="250" height="200" class="box" />
+    <rect width="250" height="28" class="hdr" />
+    <text x="12" y="19" class="tname">inventory_movements</text>
+    <text x="12" y="48" class="pk">PK id BIGINT UNSIGNED</text>
+    <text x="12" y="66" class="fk">FK product_id -> products.id</text>
+    <text x="12" y="84" class="col">   type ENUM(IN,OUT,ADJ,SALE,RET)</text>
+    <text x="12" y="102" class="col">   quantity INT CHECK (&lt;&gt; 0)</text>
+    <text x="12" y="120" class="col">   reason VARCHAR(255)</text>
+    <text x="12" y="138" class="fk">FK order_id -> orders.id</text>
+    <text x="12" y="156" class="fk">FK admin_id -> admins.id</text>
+    <text x="12" y="174" class="col">   created_at DATETIME</text>
+  </g>
+
+  <g transform="translate(640, 750)">
+    <rect width="250" height="165" class="box" />
+    <rect width="250" height="28" class="hdr-aux" />
+    <text x="12" y="19" class="tname">webhook_events</text>
+    <text x="12" y="48" class="pk">PK id BIGINT UNSIGNED</text>
+    <text x="12" y="66" class="col">   provider VARCHAR(40)</text>
+    <text x="12" y="84" class="col">UK event_id VARCHAR(128)</text>
+    <text x="12" y="102" class="col">   topic VARCHAR(80)</text>
+    <text x="12" y="120" class="col">   payload JSON</text>
+    <text x="12" y="138" class="col">   processed_at / error</text>
+  </g>
+
+  <g transform="translate(640, 935)">
+    <rect width="250" height="80" class="box" />
+    <rect width="250" height="28" class="hdr-aux" />
+    <text x="12" y="19" class="tname">schema_migrations</text>
+    <text x="12" y="48" class="pk">PK version VARCHAR(120)</text>
+    <text x="12" y="66" class="col">   applied_at DATETIME</text>
+  </g>
+
+  <!-- Column 4: orders, order_items -->
+  <g transform="translate(940, 100)">
+    <rect width="240" height="445" class="box" />
+    <rect width="240" height="28" class="hdr" />
+    <text x="12" y="19" class="tname">orders</text>
+    <text x="12" y="48" class="pk">PK id BIGINT UNSIGNED</text>
+    <text x="12" y="66" class="col">UK public_code VARCHAR(24)</text>
+    <text x="12" y="84" class="col">   access_token_hash CHAR(64)</text>
+    <text x="12" y="102" class="col">UK idempotency_key VARCHAR(128)</text>
+    <text x="12" y="120" class="col">   customer_first_name / _last</text>
+    <text x="12" y="138" class="col">   customer_email VARCHAR(191)</text>
+    <text x="12" y="156" class="col">   customer_phone / _dni</text>
+    <text x="12" y="174" class="col">   customer_locale ENUM(es,en)</text>
+    <text x="12" y="192" class="col">   status ENUM(6 estados)</text>
+    <text x="12" y="210" class="col">   total DECIMAL(12,2) &gt; 0</text>
+    <text x="12" y="228" class="col">   preference_id VARCHAR(128)</text>
+    <text x="12" y="246" class="col">UK pickup_code VARCHAR(12)</text>
+    <text x="12" y="264" class="col">   needs_attention TINYINT(1)</text>
+    <text x="12" y="282" class="col">   attention_reason VARCHAR</text>
+    <text x="12" y="300" class="col">   ready_at DATETIME</text>
+    <text x="12" y="318" class="col">   pickup_reminder_sent_at</text>
+    <text x="12" y="336" class="col">   delivered_at DATETIME</text>
+    <text x="12" y="354" class="col">   created_at / updated_at</text>
+    <text x="12" y="384" class="subtitle">IDX: (status,created), email</text>
+  </g>
+
+  <g transform="translate(940, 580)">
+    <rect width="240" height="215" class="box" />
+    <rect width="240" height="28" class="hdr" />
+    <text x="12" y="19" class="tname">order_items (snapshot RN-01)</text>
+    <text x="12" y="48" class="pk">PK id BIGINT UNSIGNED</text>
+    <text x="12" y="66" class="fk">FK order_id -> orders.id</text>
+    <text x="12" y="84" class="fk">FK product_id -> products.id</text>
+    <text x="12" y="102" class="col">   sku VARCHAR(64)</text>
+    <text x="12" y="120" class="col">   product_name VARCHAR(180)</text>
+    <text x="12" y="138" class="col">   tire_size VARCHAR(40)</text>
+    <text x="12" y="156" class="col">   unit_price DECIMAL(12,2) &gt; 0</text>
+    <text x="12" y="174" class="col">   quantity INT CHECK (&gt; 0)</text>
+    <text x="12" y="192" class="col">   line_total DECIMAL(12,2) &gt; 0</text>
+  </g>
+
+  <!-- Column 5: payments, order_status_history, withdrawal_requests -->
+  <g transform="translate(1230, 100)">
+    <rect width="330" height="215" class="box" />
+    <rect width="330" height="28" class="hdr" />
+    <text x="12" y="19" class="tname">payments</text>
+    <text x="12" y="48" class="pk">PK id BIGINT UNSIGNED</text>
+    <text x="12" y="66" class="fk">FK order_id -> orders.id</text>
+    <text x="12" y="84" class="col">UK mp_payment_id VARCHAR(64)</text>
+    <text x="12" y="102" class="col">   status ENUM(APP,PEND,REJ,CAN,REF)</text>
+    <text x="12" y="120" class="col">   status_detail VARCHAR(100)</text>
+    <text x="12" y="138" class="col">   amount DECIMAL(12,2) &gt; 0</text>
+    <text x="12" y="156" class="col">   payment_type VARCHAR(50)</text>
+    <text x="12" y="174" class="col">   raw_response JSON</text>
+    <text x="12" y="192" class="col">   created_at / updated_at</text>
+  </g>
+
+  <g transform="translate(1230, 340)">
+    <rect width="330" height="195" class="box" />
+    <rect width="330" height="28" class="hdr" />
+    <text x="12" y="19" class="tname">order_status_history</text>
+    <text x="12" y="48" class="pk">PK id BIGINT UNSIGNED</text>
+    <text x="12" y="66" class="fk">FK order_id -> orders.id</text>
+    <text x="12" y="84" class="col">   from_status ENUM(...) NULL</text>
+    <text x="12" y="102" class="col">   to_status ENUM(...) NOT NULL</text>
+    <text x="12" y="120" class="col">   actor_type ENUM(CUST,SYS,ADM)</text>
+    <text x="12" y="138" class="fk">FK admin_id -> admins.id</text>
+    <text x="12" y="156" class="col">   reason VARCHAR(255)</text>
+    <text x="12" y="174" class="col">   created_at DATETIME</text>
+  </g>
+
+  <g transform="translate(1230, 565)">
+    <rect width="330" height="215" class="box" />
+    <rect width="330" height="28" class="hdr" />
+    <text x="12" y="19" class="tname">withdrawal_requests (RN-12)</text>
+    <text x="12" y="48" class="pk">PK id BIGINT UNSIGNED</text>
+    <text x="12" y="66" class="fk">FK order_id -> orders.id</text>
+    <text x="12" y="84" class="col">   email VARCHAR(191)</text>
+    <text x="12" y="102" class="col">   reason TEXT</text>
+    <text x="12" y="120" class="col">   status ENUM(PEND,APP,REJ,COMP)</text>
+    <text x="12" y="138" class="fk">FK resolved_by -> admins.id</text>
+    <text x="12" y="156" class="col">   resolution_notes TEXT</text>
+    <text x="12" y="174" class="col">   created_at / updated_at</text>
+  </g>
+</svg>

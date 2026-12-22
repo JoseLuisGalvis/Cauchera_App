@@ -1,3 +1,4 @@
+import { toSqlInt } from '../../utils/sqlPagination.js';
 export async function findOrderForWithdrawal(executor, publicCode, email) {
   const [rows] = await executor.execute(
     `SELECT
@@ -61,8 +62,8 @@ export async function listAdminWithdrawals(executor, { status, page, limit }) {
      LEFT JOIN admins a ON a.id = w.resolved_by
      ${whereSql}
      ORDER BY FIELD(w.status, 'PENDING', 'APPROVED', 'COMPLETED', 'REJECTED'), w.created_at DESC, w.id DESC
-     LIMIT ? OFFSET ?`,
-    [...params, limit, offset]
+     LIMIT ${toSqlInt(limit)} OFFSET ${toSqlInt(offset)}`,
+    [...params]
   );
 
   return { rows, total };

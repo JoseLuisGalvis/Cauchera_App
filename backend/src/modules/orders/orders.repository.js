@@ -1,3 +1,4 @@
+import { toSqlInt } from '../../utils/sqlPagination.js';
 import { getPool } from '../../config/db.js';
 import { ORDER_STATUSES } from '../../config/constants.js';
 
@@ -255,8 +256,8 @@ export async function listAdminOrders(
      FROM orders o
      ${whereSql}
      ORDER BY o.needs_attention DESC, o.created_at DESC, o.id DESC
-     LIMIT ? OFFSET ?`,
-    [pickupDeadlineDays, ...params, limit, offset]
+     LIMIT ${toSqlInt(limit)} OFFSET ${toSqlInt(offset)}`,
+    [pickupDeadlineDays, ...params]
   );
 
   return { rows, total };

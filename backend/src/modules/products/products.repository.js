@@ -1,3 +1,4 @@
+import { toSqlInt } from '../../utils/sqlPagination.js';
 import { getPool } from '../../config/db.js';
 
 export async function listBrands() {
@@ -55,8 +56,8 @@ export async function listAdminProducts({ q, isActive, page, limit }) {
      JOIN inventory i ON i.product_id = p.id
      ${whereClause}
      ORDER BY p.id DESC
-     LIMIT ? OFFSET ?`,
-    [...params, limit, offset]
+     LIMIT ${toSqlInt(limit)} OFFSET ${toSqlInt(offset)}`,
+    [...params]
   );
 
   return { rows, total: Number(countRow.total) };
@@ -285,8 +286,8 @@ export async function listPublicProducts({
      JOIN inventory i ON i.product_id = p.id
      ${whereClause}
      ORDER BY ${orderBy}
-     LIMIT ? OFFSET ?`,
-    [...params, limit, offset]
+     LIMIT ${toSqlInt(limit)} OFFSET ${toSqlInt(offset)}`,
+    [...params]
   );
 
   return { rows, total: Number(countRow.total) };
